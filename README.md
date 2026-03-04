@@ -1,50 +1,74 @@
-# Welcome to your Expo app 👋
+# BeforeAfter Pro - Monorepo (App + API)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Plataforma para registro e comparação visual de evolução clínica.
 
-## Get started
+## Stack atual
 
-1. Install dependencies
+- App: Expo + React Native + TypeScript
+- API: NestJS + Prisma
+- Backend services: Supabase (Postgres + Auth + Storage)
 
-   ```bash
-   npm install
-   ```
+## Estrutura
 
-2. Start the app
+- `app/`, `components/`, `hooks/`, `assets/`: aplicativo mobile/web
+- `backend/`: API NestJS e modelo de domínio
+- `docs/`: guias de arquitetura, setup e retomada
 
-   ```bash
-   npx expo start
-   ```
+## Setup rápido
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+1. Instalar dependências:
 
 ```bash
-npm run reset-project
+npm install
+npm --prefix backend install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2. Configurar ambiente backend:
 
-## Learn more
+```bash
+cp backend/.env.example backend/.env
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+3. Preencher o `.env` com dados do seu projeto Supabase.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+4. Gerar Prisma Client e aplicar schema:
 
-## Join the community
+```bash
+npm run backend:prisma:generate
+npm run backend:db:push
+```
 
-Join our community of developers creating universal apps.
+5. Iniciar backend:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run backend:start:dev
+```
+
+6. Iniciar app:
+
+```bash
+npm start
+```
+
+## Endpoints atuais
+
+Base URL: `http://localhost:4000/api/v1`
+
+- `GET /health`
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /workspaces` (Bearer token Supabase)
+- `POST /workspaces` (Bearer token Supabase)
+- `GET /patients?workspaceId=...` (Bearer token Supabase)
+- `POST /patients` (Bearer token Supabase)
+- `GET /cases?patientId=...` (Bearer token Supabase)
+- `POST /cases` (Bearer token Supabase)
+- `POST /storage/signed-upload-url` (Bearer token Supabase)
+- `GET /storage/signed-read-url?path=...` (Bearer token Supabase)
+
+## Documentação adicional
+
+- [`docs/SETUP_SUPABASE.md`](/Users/rodrigovianaquintas/Documents/Dev/app1/docs/SETUP_SUPABASE.md)
+- [`docs/ARCHITECTURE.md`](/Users/rodrigovianaquintas/Documents/Dev/app1/docs/ARCHITECTURE.md)
+- [`docs/PROJECT_RUNBOOK.md`](/Users/rodrigovianaquintas/Documents/Dev/app1/docs/PROJECT_RUNBOOK.md)
+- [`docs/IMPLEMENTATION_STATUS.md`](/Users/rodrigovianaquintas/Documents/Dev/app1/docs/IMPLEMENTATION_STATUS.md)

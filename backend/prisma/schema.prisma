@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum WorkspacePlan {
+  FREE
+  PRO
+  CLINIC
+}
+
+enum WorkspaceRole {
+  ADMIN
+  PROFESSIONAL
+  VIEWER
+}
+
+enum CaseStatus {
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ResultLayout {
+  SIDE_BY_SIDE
+  SLIDER
+  GRID
+}
+
+model User {
+  id           String            @id @default(cuid())
+  supabaseAuthId String          @unique
+  email        String            @unique
+  fullName     String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  memberships  WorkspaceMember[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  logoUrl     String?
+  specialty   String?
+  taxId       String?
+  plan        WorkspacePlan     @default(FREE)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  members     WorkspaceMember[]
+  templates   PhotoTemplate[]
+  patients    Patient[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@map("workspace_members")
+}
+
+model PhotoTemplate {
+  id          String          @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  angles      TemplateAngle[]
+  cases       Case[]
+
+  @@map("photo_templates")
+}
+
+model TemplateAngle {
+  id         String        @id @default(cuid())
+  templateId String
+  name       String
+  order      Int
+  required   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  template   PhotoTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  photos     SessionPhoto[]
+
+  @@unique([templateId, order])
+  @@map("template_angles")
+}
+
+model Patient {
+  id                  String        @id @default(cuid())
+  workspaceId         String
+  displayName         String
+  anonymousCode       String?
+  birthDate           DateTime?
+  contact             String?
+  ownerProfessionalId String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  workspace           Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  consent             Consent?
+  cases               Case[]
+
+  @@map("patients")
+}
+
+model Consent {
+  id              String   @id @default(cuid())
+  patientId       String   @unique
+  signatureBase64 String
+  signedAt        DateTime
+  createdAt       DateTime @default(now())
+  patient         Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("consents")
+}
+
+model Case {
+  id             String       @id @default(cuid())
+  patientId      String
+  templateId     String
+  professionalId String?
+  name           String
+  status         CaseStatus   @default(IN_PROGRESS)
+  startDate      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  patient        Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  template       PhotoTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  sessions       Session[]
+  results        Result[]
+
+  @@map("cases")
+}
+
+model Session {
+  id        String         @id @default(cuid())
+  caseId    String
+  label     String
+  date      DateTime
+  notes     String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  case      Case           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  photos    SessionPhoto[]
+
+  @@map("sessions")
+}
+
+model SessionPhoto {
+  id          String       @id @default(cuid())
+  sessionId   String
+  angleId     String
+  fileKey     String
+  createdAt   DateTime     @default(now())
+  session     Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  angle       TemplateAngle @relation(fields: [angleId], references: [id], onDelete: Restrict)
+
+  @@map("session_photos")
+}
+
+model Result {
+  id              String       @id @default(cuid())
+  caseId           String
+  beforeSessionId  String
+  afterSessionId   String
+  layout           ResultLayout
+  imageUrl         String?
+  title            String?
+  createdAt        DateTime     @default(now())
+  case             Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@map("results")
+}

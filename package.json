@@ -8,7 +8,12 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "backend:start:dev": "npm --prefix backend run start:dev",
+    "backend:build": "npm --prefix backend run build",
+    "backend:prisma:generate": "npm --prefix backend run prisma:generate",
+    "backend:db:push": "npm --prefix backend run db:push",
+    "backend:db:migrate:dev": "npm --prefix backend run prisma:migrate:dev"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
