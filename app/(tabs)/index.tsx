@@ -22,17 +22,22 @@ function HomeWorkspaceScreen() {
     error,
     isCreating,
     isLoading,
+    isSwitchingWorkspace,
     setActiveWorkspaceId,
+    workspaceAbilities,
     workspaces,
   } = useWorkspace();
 
   const [workspaceName, setWorkspaceName] = useState('');
   const [workspaceSpecialty, setWorkspaceSpecialty] = useState('');
   const [workspaceTaxId, setWorkspaceTaxId] = useState('');
+  const [membersAreaHint, setMembersAreaHint] = useState<string | null>(null);
+  const canManageMembers = workspaceAbilities.canManageMembers;
+  const canCreateWorkspace = workspaceAbilities.canCreateWorkspace;
 
   async function handleCreateWorkspace() {
     const normalizedName = workspaceName.trim();
-    if (!normalizedName || isCreating) return;
+    if (!normalizedName || isCreating || !canCreateWorkspace) return;
 
     try {
       await createFirstWorkspace({
@@ -47,6 +52,18 @@ function HomeWorkspaceScreen() {
     } catch {
       // Erro já tratado no provider com mensagem de fallback.
     }
+  }
+
+  function openWorkspaceMembers() {
+    if (activeWorkspaceId && !canManageMembers) {
+      setMembersAreaHint(
+        'Você entrou na área de membros como não-admin. Apenas admins podem convidar e gerenciar membros.',
+      );
+    } else {
+      setMembersAreaHint(null);
+    }
+
+    router.push('/(tabs)/workspace-members');
   }
 
   if (isLoading) {
@@ -93,11 +110,11 @@ function HomeWorkspaceScreen() {
           />
 
           <Pressable
-            disabled={!workspaceName.trim() || isCreating}
+            disabled={!workspaceName.trim() || isCreating || !canCreateWorkspace}
             onPress={() => void handleCreateWorkspace()}
             style={[
               styles.primaryButton,
-              (!workspaceName.trim() || isCreating) && styles.primaryButtonDisabled,
+              (!workspaceName.trim() || isCreating || !canCreateWorkspace) && styles.primaryButtonDisabled,
             ]}>
             {isCreating ? (
               <ActivityIndicator color="#FFFFFF" />
@@ -107,9 +124,7 @@ function HomeWorkspaceScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => {
-              router.push('/(tabs)/workspace-members');
-            }}
+            onPress={openWorkspaceMembers}
             style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Tenho um convite para aceitar</Text>
           </Pressable>
@@ -132,16 +147,20 @@ function HomeWorkspaceScreen() {
             workspaces={workspaces}
           />
           <Pressable
-            onPress={() => {
-              router.push('/(tabs)/workspace-members');
-            }}
+            onPress={openWorkspaceMembers}
             style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Gerenciar membros e convites</Text>
+            <Text style={styles.secondaryButtonText}>
+              {canManageMembers ? 'Gerenciar membros e convites' : 'Área de membros e convites'}
+            </Text>
           </Pressable>
         </>
       )}
 
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {isSwitchingWorkspace ? (
+        <Text style={styles.infoText}>Atualizando permissões do workspace selecionado...</Text>
+      ) : null}
+      {membersAreaHint ? <Text style={styles.infoText}>{membersAreaHint}</Text> : null}
 
       <Pressable onPress={() => void logout()} style={styles.logoutButton}>
         <Text style={styles.logoutButtonText}>Sair deste dispositivo</Text>
@@ -255,6 +274,11 @@ const styles = StyleSheet.create({
   errorText: {
     marginTop: 12,
     color: '#B91C1C',
+    fontSize: 14,
+  },
+  infoText: {
+    marginTop: 12,
+    color: '#0F172A',
     fontSize: 14,
   },
   logoutButton: {

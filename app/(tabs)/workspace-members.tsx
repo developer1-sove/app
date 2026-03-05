@@ -35,8 +35,13 @@ const statusLabels: Record<WorkspaceInvitation['status'], string> = {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function WorkspaceMembersScreen() {
-  const { acceptInvitation, activeWorkspace, activeWorkspaceId, isAcceptingInvitation } =
-    useWorkspace();
+  const {
+    acceptInvitation,
+    activeWorkspace,
+    activeWorkspaceId,
+    isAcceptingInvitation,
+    workspaceAbilities,
+  } = useWorkspace();
   const [email, setEmail] = useState('');
   const [invitationCode, setInvitationCode] = useState('');
   const [role, setRole] = useState<WorkspaceInvitationRole>('PROFESSIONAL');
@@ -47,12 +52,12 @@ function WorkspaceMembersScreen() {
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([]);
   const [isRefreshingList, setIsRefreshingList] = useState(false);
 
-  const isAdmin = activeWorkspace?.role === 'ADMIN';
-  const canSubmit = Boolean(activeWorkspaceId && isAdmin && email.trim() && !isSubmitting);
+  const canManageMembers = workspaceAbilities.canManageMembers;
+  const canSubmit = Boolean(activeWorkspaceId && workspaceAbilities.canInviteMember && email.trim() && !isSubmitting);
 
   const loadInvitations = useCallback(
     async (mode: 'initial' | 'refresh' = 'initial') => {
-      if (!activeWorkspaceId || !isAdmin) {
+      if (!activeWorkspaceId || !canManageMembers) {
         setInvitations([]);
         return;
       }
@@ -77,17 +82,17 @@ function WorkspaceMembersScreen() {
         }
       }
     },
-    [activeWorkspaceId, isAdmin],
+    [activeWorkspaceId, canManageMembers],
   );
 
   useEffect(() => {
-    if (!activeWorkspaceId || !isAdmin) {
+    if (!activeWorkspaceId || !canManageMembers) {
       setInvitations([]);
       return;
     }
 
     void loadInvitations('initial');
-  }, [activeWorkspaceId, isAdmin, loadInvitations]);
+  }, [activeWorkspaceId, canManageMembers, loadInvitations]);
 
   const pendingInvitations = useMemo(
     () => invitations.filter((invitation) => invitation.status === 'PENDING'),
@@ -143,10 +148,10 @@ function WorkspaceMembersScreen() {
         <View style={styles.card}>
           <Text style={styles.cardText}>Selecione um workspace na Home para gerenciar membros.</Text>
         </View>
-      ) : !isAdmin ? (
+      ) : !canManageMembers ? (
         <View style={styles.card}>
           <Text style={styles.cardText}>
-            Apenas admins podem enviar convites neste workspace.
+            Seu papel neste workspace não permite ações administrativas de membros.
           </Text>
         </View>
       ) : (
@@ -221,7 +226,7 @@ function WorkspaceMembersScreen() {
         <View style={styles.pendingHeader}>
           <Text style={styles.cardTitle}>Convites pendentes</Text>
           <Pressable
-            disabled={isLoadingList || isRefreshingList || !activeWorkspaceId || !isAdmin}
+            disabled={isLoadingList || isRefreshingList || !activeWorkspaceId || !canManageMembers}
             onPress={() => {
               void loadInvitations('refresh');
             }}
