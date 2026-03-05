@@ -54,8 +54,10 @@ describe('WorkspacesService', () => {
       expect(prismaMock.workspaceMember.findMany).toHaveBeenCalledWith({
         where: { userId: 'local-user-id' },
         include: { workspace: true },
+        orderBy: { workspace: { createdAt: 'desc' } },
       });
       expect(result).toHaveLength(1);
+      expect(result[0]?.role).toBe(WorkspaceRole.ADMIN);
     });
   });
 
@@ -73,7 +75,11 @@ describe('WorkspacesService', () => {
 
       const result = await service.create(
         'auth-user-id',
-        createWorkspaceDto,
+        {
+          name: ` ${createWorkspaceDto.name} `,
+          specialty: ` ${createWorkspaceDto.specialty} `,
+          taxId: ` ${createWorkspaceDto.taxId} `,
+        },
         'owner@example.com',
       );
 
@@ -103,6 +109,42 @@ describe('WorkspacesService', () => {
         },
       });
       expect(result.id).toBe('workspace-1');
+    });
+
+    it('deve normalizar specialty e taxId vazios para null', async () => {
+      prismaMock.user.upsert.mockResolvedValue({
+        id: 'local-user-id',
+      });
+      prismaMock.workspace.create.mockResolvedValue({
+        id: 'workspace-3',
+      });
+
+      await service.create(
+        'auth-user-id',
+        {
+          name: 'Clinica Nova',
+          specialty: '   ',
+          taxId: '   ',
+        },
+        'owner@example.com',
+      );
+
+      expect(prismaMock.workspace.create).toHaveBeenCalledWith({
+        data: {
+          name: 'Clinica Nova',
+          specialty: null,
+          taxId: null,
+          members: {
+            create: {
+              userId: 'local-user-id',
+              role: WorkspaceRole.ADMIN,
+            },
+          },
+        },
+        include: {
+          members: true,
+        },
+      });
     });
 
     it('deve usar e-mail placeholder quando não receber e-mail do usuário', async () => {

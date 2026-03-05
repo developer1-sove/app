@@ -18,10 +18,15 @@ export class WorkspacesService {
     return this.prisma.workspaceMember.findMany({
       where: { userId: user.id },
       include: { workspace: true },
+      orderBy: { workspace: { createdAt: 'desc' } },
     });
   }
 
   async create(supabaseAuthId: string, dto: CreateWorkspaceDto, email?: string) {
+    const workspaceName = dto.name.trim();
+    const workspaceSpecialty = dto.specialty?.trim() || null;
+    const workspaceTaxId = dto.taxId?.trim() || null;
+
     const owner = await this.prisma.user.upsert({
       where: { supabaseAuthId },
       create: {
@@ -34,9 +39,9 @@ export class WorkspacesService {
 
     return this.prisma.workspace.create({
       data: {
-        name: dto.name,
-        specialty: dto.specialty,
-        taxId: dto.taxId,
+        name: workspaceName,
+        specialty: workspaceSpecialty,
+        taxId: workspaceTaxId,
         members: {
           create: {
             userId: owner.id,
