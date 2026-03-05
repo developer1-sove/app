@@ -12,6 +12,7 @@ describe('AuthService', () => {
     auth: {
       signUp: jest.fn(),
       signInWithPassword: jest.fn(),
+      resend: jest.fn(),
     },
   };
 
@@ -159,5 +160,39 @@ describe('AuthService', () => {
   describe('sessão e logout (AUTH-04)', () => {
     it.todo('deve tratar sessão expirada e exigir novo login');
     it.todo('deve realizar logout lógico com limpeza de sessão no cliente');
+  });
+
+  describe('resend confirmation (AUTH-02)', () => {
+    it('deve reenviar confirmação e retornar resposta idempotente', async () => {
+      authClientMock.auth.resend.mockResolvedValue({
+        data: {},
+        error: null,
+      });
+
+      const result = await service.resendConfirmation({ email: 'ana@example.com' });
+
+      expect(authClientMock.auth.resend).toHaveBeenCalledWith({
+        type: 'signup',
+        email: 'ana@example.com',
+      });
+      expect(result.success).toBe(true);
+      expect(result.message).toBe('Se o e-mail existir, enviaremos uma nova confirmação em instantes.');
+      expect(result.cooldownSeconds).toBe(60);
+    });
+
+    it('deve respeitar cooldown sem chamar o provedor novamente', async () => {
+      authClientMock.auth.resend.mockResolvedValue({
+        data: {},
+        error: null,
+      });
+
+      await service.resendConfirmation({ email: 'ana@example.com' });
+      const result = await service.resendConfirmation({ email: 'ana@example.com' });
+
+      expect(authClientMock.auth.resend).toHaveBeenCalledTimes(1);
+      expect(result.success).toBe(true);
+      expect(result.cooldownSeconds).toBeGreaterThan(0);
+      expect(result.cooldownSeconds).toBeLessThanOrEqual(60);
+    });
   });
 });
