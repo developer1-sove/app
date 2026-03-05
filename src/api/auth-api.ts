@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+import { httpRequest } from '@/src/api/http-client';
 
 export interface AuthUser {
   id: string;
@@ -35,37 +35,26 @@ export interface ResendConfirmationResponse {
   cooldownSeconds: number;
 }
 
-async function postJson<TResponse>(path: string, payload: unknown): Promise<TResponse> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const raw = await response.text();
-  const json = raw ? (JSON.parse(raw) as TResponse | { message?: string }) : {};
-
-  if (!response.ok) {
-    const maybeError = json as { message?: string | string[] };
-    const normalizedMessage = Array.isArray(maybeError.message)
-      ? maybeError.message[0]
-      : maybeError.message;
-    throw new Error(normalizedMessage ?? 'Não foi possível processar a solicitação.');
-  }
-
-  return json as TResponse;
-}
-
 export function register(payload: RegisterPayload) {
-  return postJson<AuthResponse>('/auth/register', payload);
+  return httpRequest<AuthResponse>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  });
 }
 
 export function login(payload: LoginPayload) {
-  return postJson<AuthResponse>('/auth/login', payload);
+  return httpRequest<AuthResponse>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  });
 }
 
 export function resendEmailConfirmation(payload: ResendConfirmationPayload) {
-  return postJson<ResendConfirmationResponse>('/auth/resend-confirmation', payload);
+  return httpRequest<ResendConfirmationResponse>('/auth/resend-confirmation', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  });
 }
