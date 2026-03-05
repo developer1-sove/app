@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { WorkspaceRole } from '../common/enums/role.enum';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
+import { WorkspaceAccessService } from './workspace-access.service';
 
 const InvitationStatus = {
   PENDING: 'PENDING',
@@ -17,7 +18,10 @@ const InvitationStatus = {
 
 @Injectable()
 export class WorkspaceInvitationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly workspaceAccessService: WorkspaceAccessService,
+  ) {}
 
   async createInvitation(
     workspaceId: string,
@@ -25,7 +29,10 @@ export class WorkspaceInvitationsService {
     dto: CreateInvitationDto,
   ) {
     const inviteeEmail = dto.email.trim().toLowerCase();
-    const inviter = await this.ensureAdmin(workspaceId, inviterSupabaseAuthId);
+    const { user: inviter } = await this.workspaceAccessService.requireAdmin(
+      workspaceId,
+      inviterSupabaseAuthId,
+    );
 
     if (inviter.email.trim().toLowerCase() === inviteeEmail) {
       throw new BadRequestException('Você já pertence a este workspace.');
@@ -144,27 +151,4 @@ export class WorkspaceInvitationsService {
     };
   }
 
-  private async ensureAdmin(workspaceId: string, supabaseAuthId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { supabaseAuthId },
-    });
-    if (!user) {
-      throw new ForbiddenException('Você não tem acesso a este workspace.');
-    }
-
-    const membership = await this.prisma.workspaceMember.findUnique({
-      where: {
-        workspaceId_userId: {
-          workspaceId,
-          userId: user.id,
-        },
-      },
-    });
-
-    if (!membership || membership.role !== WorkspaceRole.ADMIN) {
-      throw new ForbiddenException('Apenas admin pode convidar membros.');
-    }
-
-    return user;
-  }
 }

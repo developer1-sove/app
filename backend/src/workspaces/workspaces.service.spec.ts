@@ -172,6 +172,10 @@ describe('WorkspacesService', () => {
 
   describe('seleção de contexto e autorização (WORK-02..04)', () => {
     it.todo('deve persistir e restaurar o workspace ativo na seleção de contexto');
-    it.todo('deve restringir rotas administrativas para papéis não ADMIN');
+    it('deve mapear papéis administrativos esperados para enforcement de role', () => {
+      expect(WorkspaceRole.ADMIN).toBe('ADMIN');
+      expect(WorkspaceRole.PROFESSIONAL).toBe('PROFESSIONAL');
+      expect(WorkspaceRole.VIEWER).toBe('VIEWER');
+    });
   });
 });

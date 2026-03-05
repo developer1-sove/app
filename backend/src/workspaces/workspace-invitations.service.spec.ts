@@ -26,19 +26,28 @@ describe('WorkspaceInvitationsService', () => {
   };
 
   let service: WorkspaceInvitationsService;
+  const workspaceAccessServiceMock = {
+    requireAdmin: jest.fn(),
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new WorkspaceInvitationsService(prismaMock as never);
+    service = new WorkspaceInvitationsService(
+      prismaMock as never,
+      workspaceAccessServiceMock as never,
+    );
   });
 
   it('deve criar invitation pendente quando admin convida membro', async () => {
+    workspaceAccessServiceMock.requireAdmin.mockResolvedValue({
+      user: {
+        id: 'admin-user-id',
+        email: 'admin@example.com',
+      },
+    });
     prismaMock.user.findUnique.mockResolvedValue({
       id: 'admin-user-id',
       email: 'admin@example.com',
-    });
-    prismaMock.workspaceMember.findUnique.mockResolvedValue({
-      role: WorkspaceRole.ADMIN,
     });
     prismaMock.workspaceInvitation.create.mockResolvedValue({
       id: 'inv-1',
@@ -56,6 +65,10 @@ describe('WorkspaceInvitationsService', () => {
       expiresInDays: 10,
     });
 
+    expect(workspaceAccessServiceMock.requireAdmin).toHaveBeenCalledWith(
+      'workspace-1',
+      'auth-admin',
+    );
     expect(prismaMock.workspaceInvitation.updateMany).toHaveBeenCalled();
     expect(prismaMock.workspaceInvitation.create).toHaveBeenCalledWith(
       expect.objectContaining({

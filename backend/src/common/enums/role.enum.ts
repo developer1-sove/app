@@ -3,3 +3,5 @@ export enum WorkspaceRole {
   PROFESSIONAL = 'PROFESSIONAL',
   VIEWER = 'VIEWER',
 }
+
+export const ADMIN_WORKSPACE_ROLES = [WorkspaceRole.ADMIN] as const;
