@@ -1,5 +1,6 @@
 import {
   createWorkspaceInvitation,
+  isWorkspaceAccessDeniedError,
   listWorkspaceInvitations,
   WorkspaceInvitation,
   WorkspaceInvitationRole,
@@ -39,6 +40,7 @@ function WorkspaceMembersScreen() {
     acceptInvitation,
     activeWorkspace,
     activeWorkspaceId,
+    handleWorkspaceAccessDenied,
     isAcceptingInvitation,
     workspaceAbilities,
   } = useWorkspace();
@@ -72,7 +74,13 @@ function WorkspaceMembersScreen() {
       try {
         const items = await listWorkspaceInvitations(activeWorkspaceId);
         setInvitations(items);
-      } catch {
+      } catch (loadError) {
+        if (isWorkspaceAccessDeniedError(loadError)) {
+          await handleWorkspaceAccessDenied();
+          setError('Seu papel não permite gerenciar convites neste workspace.');
+          setInvitations([]);
+          return;
+        }
         setError('Não foi possível carregar os convites pendentes.');
       } finally {
         if (mode === 'initial') {
@@ -82,7 +90,7 @@ function WorkspaceMembersScreen() {
         }
       }
     },
-    [activeWorkspaceId, canManageMembers],
+    [activeWorkspaceId, canManageMembers, handleWorkspaceAccessDenied],
   );
 
   useEffect(() => {
@@ -119,7 +127,12 @@ function WorkspaceMembersScreen() {
       setInvitations((previous) => [invitation, ...previous]);
       setEmail('');
       setSuccess('Convite enviado com sucesso.');
-    } catch {
+    } catch (inviteError) {
+      if (isWorkspaceAccessDeniedError(inviteError)) {
+        await handleWorkspaceAccessDenied();
+        setError('Seu papel não permite enviar convites neste workspace.');
+        return;
+      }
       setError('Não foi possível enviar o convite agora.');
     } finally {
       setIsSubmitting(false);

@@ -29,21 +29,24 @@ export class WorkspacesController {
   }
 
   @Post(':workspaceId/invitations')
-  createInvitation(
+  async createInvitation(
     @CurrentUser() user: SupabaseJwtUser,
     @Param('workspaceId') workspaceId: string,
     @Body() dto: CreateInvitationDto,
   ) {
-    return this.workspaceInvitationsService.createInvitation(workspaceId, user.id, dto);
+    return await this.workspaceInvitationsService.createInvitation(workspaceId, user.id, dto);
   }
 
   @Get(':workspaceId/invitations')
-  listInvitations(@CurrentUser() user: SupabaseJwtUser, @Param('workspaceId') workspaceId: string) {
-    return this.workspaceInvitationsService.listInvitations(workspaceId, user.id);
+  async listInvitations(
+    @CurrentUser() user: SupabaseJwtUser,
+    @Param('workspaceId') workspaceId: string,
+  ) {
+    return await this.workspaceInvitationsService.listInvitations(workspaceId, user.id);
   }
 
   @Post('invitations/accept')
-  acceptInvitation(@CurrentUser() user: SupabaseJwtUser, @Body() dto: AcceptInvitationDto) {
-    return this.workspaceInvitationsService.acceptInvitation(dto.token, user.id, user.email);
+  async acceptInvitation(@CurrentUser() user: SupabaseJwtUser, @Body() dto: AcceptInvitationDto) {
+    return await this.workspaceInvitationsService.acceptInvitation(dto.token, user.id, user.email);
   }
 }

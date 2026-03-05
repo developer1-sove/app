@@ -35,6 +35,7 @@ interface WorkspaceContextValue {
   isSwitchingWorkspace: boolean;
   error: string | null;
   refreshWorkspaces: (preferredWorkspaceId?: string) => Promise<void>;
+  handleWorkspaceAccessDenied: () => Promise<void>;
   createFirstWorkspace: (payload: CreateWorkspacePayload) => Promise<void>;
   acceptInvitation: (tokenOrCode: string) => Promise<InvitationFlowResult>;
   setActiveWorkspaceId: (workspaceId: string) => Promise<void>;
@@ -195,6 +196,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [refreshWorkspaces],
   );
 
+  const handleWorkspaceAccessDenied = useCallback(async () => {
+    setError('Seu acesso a este workspace mudou. Recarregamos suas permissões.');
+    await refreshWorkspaces();
+  }, [refreshWorkspaces]);
+
   const activeWorkspace =
     workspaces.find((workspace) => workspace.workspaceId === activeWorkspaceId) ?? null;
   const activeWorkspaceRole = activeWorkspace?.role ?? null;
@@ -213,6 +219,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       isSwitchingWorkspace,
       error,
       refreshWorkspaces,
+      handleWorkspaceAccessDenied,
       createFirstWorkspace,
       acceptInvitation,
       setActiveWorkspaceId,
@@ -229,6 +236,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       isLoading,
       isSwitchingWorkspace,
       refreshWorkspaces,
+      handleWorkspaceAccessDenied,
       setActiveWorkspaceId,
       workspaceAbilities,
       workspaces,

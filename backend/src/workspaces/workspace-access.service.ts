@@ -2,6 +2,11 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ADMIN_WORKSPACE_ROLES, WorkspaceRole } from '../common/enums/role.enum';
 
+const WorkspaceAccessErrorCode = {
+  AccessDenied: 'WORKSPACE_ACCESS_DENIED',
+  AdminRequired: 'WORKSPACE_ADMIN_REQUIRED',
+} as const;
+
 @Injectable()
 export class WorkspaceAccessService {
   constructor(private readonly prisma: PrismaService) {}
@@ -11,7 +16,10 @@ export class WorkspaceAccessService {
       where: { supabaseAuthId },
     });
     if (!user) {
-      throw new ForbiddenException('Acesso negado ao workspace.');
+      throw new ForbiddenException({
+        code: WorkspaceAccessErrorCode.AccessDenied,
+        message: 'Acesso negado ao workspace.',
+      });
     }
 
     const membership = await this.prisma.workspaceMember.findUnique({
@@ -24,7 +32,10 @@ export class WorkspaceAccessService {
     });
 
     if (!membership) {
-      throw new ForbiddenException('Acesso negado ao workspace.');
+      throw new ForbiddenException({
+        code: WorkspaceAccessErrorCode.AccessDenied,
+        message: 'Acesso negado ao workspace.',
+      });
     }
 
     return { user, membership };
@@ -34,7 +45,10 @@ export class WorkspaceAccessService {
     const { user, membership } = await this.requireMembership(workspaceId, supabaseAuthId);
 
     if (!ADMIN_WORKSPACE_ROLES.includes(membership.role as WorkspaceRole)) {
-      throw new ForbiddenException('Apenas admin pode executar esta ação.');
+      throw new ForbiddenException({
+        code: WorkspaceAccessErrorCode.AdminRequired,
+        message: 'Apenas admin pode executar esta ação.',
+      });
     }
 
     return { user, membership };
