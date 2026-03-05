@@ -3,6 +3,23 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/a
 type AccessTokenResolver = () => string | null;
 type UnauthorizedHandler = () => void;
 
+type HttpErrorBody = {
+  message?: string | string[];
+  code?: string;
+};
+
+export class HttpRequestError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'HttpRequestError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 let resolveAccessToken: AccessTokenResolver = () => null;
 let handleUnauthorized: UnauthorizedHandler = () => {};
 let unauthorizedHandled = false;
@@ -43,7 +60,7 @@ export async function httpRequest<TResponse>(
   });
 
   const raw = await response.text();
-  const body = raw ? (JSON.parse(raw) as TResponse | { message?: string | string[] }) : null;
+  const body = raw ? (JSON.parse(raw) as TResponse | HttpErrorBody) : null;
 
   if (response.status === 401) {
     if (!unauthorizedHandled) {
@@ -54,8 +71,13 @@ export async function httpRequest<TResponse>(
 
   if (!response.ok) {
     const message = body && 'message' in body ? body.message : undefined;
+    const code = body && 'code' in body ? body.code : undefined;
     const normalizedMessage = Array.isArray(message) ? message[0] : message;
-    throw new Error(normalizedMessage ?? 'Não foi possível processar a solicitação.');
+    throw new HttpRequestError(
+      normalizedMessage ?? 'Não foi possível processar a solicitação.',
+      response.status,
+      code,
+    );
   }
 
   return body as TResponse;

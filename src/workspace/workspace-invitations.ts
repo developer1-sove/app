@@ -1,3 +1,5 @@
+import { HttpRequestError } from '@/src/api/http-client';
+
 export type InvitationFlowStatus =
   | 'PENDING'
   | 'ACCEPTED'
@@ -38,6 +40,24 @@ export function extractInvitationToken(input: string): string | null {
 }
 
 export function mapInvitationAcceptError(error: unknown): InvitationFlowResult {
+  if (error instanceof HttpRequestError) {
+    switch (error.code) {
+      case 'INVITATION_EXPIRED':
+        return { status: 'EXPIRED', message: statusMessages.EXPIRED };
+      case 'INVITATION_NOT_PENDING':
+        return { status: 'ALREADY_ACCEPTED', message: statusMessages.ALREADY_ACCEPTED };
+      case 'INVITATION_NOT_FOUND':
+        return { status: 'INVALID', message: statusMessages.INVALID };
+      case 'INVITATION_EMAIL_MISMATCH':
+        return {
+          status: 'INVALID',
+          message: 'Este convite pertence a outro e-mail autenticado.',
+        };
+      default:
+        break;
+    }
+  }
+
   const message = error instanceof Error ? error.message.toLowerCase() : '';
 
   if (message.includes('expirado')) {
@@ -65,6 +85,6 @@ export function mapInvitationAcceptError(error: unknown): InvitationFlowResult {
   };
 }
 
-export function acceptedInvitationResult(): InvitationFlowResult {
-  return { status: 'ACCEPTED', message: statusMessages.ACCEPTED };
+export function acceptedInvitationResult(message?: string): InvitationFlowResult {
+  return { status: 'ACCEPTED', message: message ?? statusMessages.ACCEPTED };
 }

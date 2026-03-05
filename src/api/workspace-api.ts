@@ -52,6 +52,8 @@ export interface AcceptWorkspaceInvitationPayload {
 }
 
 export interface AcceptWorkspaceInvitationResult {
+  code: string;
+  message: string;
   workspaceId: string;
   role: WorkspaceInvitationRole;
   status: WorkspaceInvitationStatus;
@@ -76,10 +78,13 @@ export function createWorkspaceInvitation(
   workspaceId: string,
   payload: CreateWorkspaceInvitationPayload,
 ) {
-  return httpRequest<WorkspaceInvitation>(`/workspaces/${workspaceId}/invitations`, {
+  return httpRequest<WorkspaceInvitation & { code: string; message: string }>(
+    `/workspaces/${workspaceId}/invitations`,
+    {
     method: 'POST',
     body: JSON.stringify(payload),
-  });
+    },
+  );
 }
 
 export function acceptWorkspaceInvitation(payload: AcceptWorkspaceInvitationPayload) {

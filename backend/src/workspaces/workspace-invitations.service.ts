@@ -16,6 +16,16 @@ const InvitationStatus = {
   EXPIRED: 'EXPIRED',
 } as const;
 
+const InvitationCode = {
+  Created: 'INVITATION_CREATED',
+  Accepted: 'INVITATION_ACCEPTED',
+  AuthEmailRequired: 'INVITATION_AUTH_EMAIL_REQUIRED',
+  NotFound: 'INVITATION_NOT_FOUND',
+  NotPending: 'INVITATION_NOT_PENDING',
+  EmailMismatch: 'INVITATION_EMAIL_MISMATCH',
+  Expired: 'INVITATION_EXPIRED',
+} as const;
+
 @Injectable()
 export class WorkspaceInvitationsService {
   constructor(
@@ -66,6 +76,8 @@ export class WorkspaceInvitationsService {
     });
 
     return {
+      code: InvitationCode.Created,
+      message: 'Convite criado com sucesso.',
       id: invitation.id,
       workspaceId: invitation.workspaceId,
       email: invitation.inviteeEmail,
@@ -76,9 +88,34 @@ export class WorkspaceInvitationsService {
     };
   }
 
+  async listInvitations(workspaceId: string, requesterSupabaseAuthId: string) {
+    await this.workspaceAccessService.requireAdmin(workspaceId, requesterSupabaseAuthId);
+
+    const invitations = await this.prisma.workspaceInvitation.findMany({
+      where: { workspaceId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+
+    return invitations.map((invitation) => ({
+      id: invitation.id,
+      workspaceId: invitation.workspaceId,
+      email: invitation.inviteeEmail,
+      role: invitation.role,
+      status: invitation.status,
+      token: invitation.token,
+      expiresAt: invitation.expiresAt,
+      createdAt: invitation.createdAt,
+      acceptedAt: invitation.acceptedAt,
+    }));
+  }
+
   async acceptInvitation(token: string, supabaseAuthId: string, userEmail?: string) {
     if (!userEmail) {
-      throw new ForbiddenException('Não foi possível validar o e-mail do usuário autenticado.');
+      throw new ForbiddenException({
+        code: InvitationCode.AuthEmailRequired,
+        message: 'Não foi possível validar o e-mail do usuário autenticado.',
+      });
     }
 
     const normalizedUserEmail = userEmail.trim().toLowerCase();
@@ -87,15 +124,24 @@ export class WorkspaceInvitationsService {
     });
 
     if (!invitation) {
-      throw new NotFoundException('Convite não encontrado.');
+      throw new NotFoundException({
+        code: InvitationCode.NotFound,
+        message: 'Convite não encontrado.',
+      });
     }
 
     if (invitation.status !== InvitationStatus.PENDING) {
-      throw new BadRequestException('Convite não está pendente.');
+      throw new BadRequestException({
+        code: InvitationCode.NotPending,
+        message: 'Convite não está pendente.',
+      });
     }
 
     if (invitation.inviteeEmail !== normalizedUserEmail) {
-      throw new ForbiddenException('Este convite pertence a outro e-mail.');
+      throw new ForbiddenException({
+        code: InvitationCode.EmailMismatch,
+        message: 'Este convite pertence a outro e-mail.',
+      });
     }
 
     const now = new Date();
@@ -104,7 +150,10 @@ export class WorkspaceInvitationsService {
         where: { id: invitation.id },
         data: { status: InvitationStatus.EXPIRED },
       });
-      throw new BadRequestException('Convite expirado.');
+      throw new BadRequestException({
+        code: InvitationCode.Expired,
+        message: 'Convite expirado.',
+      });
     }
 
     const invitee = await this.prisma.user.upsert({
@@ -145,6 +194,8 @@ export class WorkspaceInvitationsService {
     ]);
 
     return {
+      code: InvitationCode.Accepted,
+      message: 'Convite aceito com sucesso.',
       workspaceId: invitation.workspaceId,
       role: invitation.role,
       status: InvitationStatus.ACCEPTED,

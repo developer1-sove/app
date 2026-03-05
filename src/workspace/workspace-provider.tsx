@@ -162,9 +162,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setIsAcceptingInvitation(true);
       setError(null);
       try {
-        await acceptWorkspaceInvitation({ token });
+        const accepted = await acceptWorkspaceInvitation({ token });
         await refreshWorkspaces();
-        return acceptedInvitationResult();
+        return acceptedInvitationResult(accepted.message);
       } catch (acceptError) {
         const mapped = mapInvitationAcceptError(acceptError);
         setError(mapped.message);
