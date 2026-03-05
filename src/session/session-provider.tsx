@@ -2,7 +2,16 @@ import { login, LoginPayload, register, RegisterPayload } from '@/src/api/auth-a
 import { configureHttpClient } from '@/src/api/http-client';
 import { clearSession, loadSession, PersistedSession, saveSession } from '@/src/session/session-storage';
 import { useRouter } from 'expo-router';
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 interface SessionContextValue {
   session: PersistedSession | null;
@@ -20,6 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [session, setSession] = useState<PersistedSession | null>(null);
   const [isHydrating, setIsHydrating] = useState(true);
+  const isClearingSessionRef = useRef(false);
 
   const persistAuthenticatedSession = useCallback(async (nextSession: PersistedSession) => {
     setSession(nextSession);
@@ -27,9 +37,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    if (isClearingSessionRef.current) return;
+    isClearingSessionRef.current = true;
     setSession(null);
-    await clearSession();
-    router.replace('/(auth)/login');
+    try {
+      await clearSession();
+      router.replace('/(auth)/login');
+    } finally {
+      isClearingSessionRef.current = false;
+    }
   }, [router]);
 
   useEffect(() => {
@@ -52,12 +68,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     configureHttpClient({
-      getAccessToken: () => session?.accessToken ?? null,
+      getAccessToken: () => (isHydrating ? null : session?.accessToken ?? null),
       onUnauthorized: () => {
+        if (isHydrating) return;
         void logout();
       },
     });
-  }, [logout, session?.accessToken]);
+  }, [isHydrating, logout, session?.accessToken]);
 
   const signIn = useCallback(
     async (payload: LoginPayload) => {

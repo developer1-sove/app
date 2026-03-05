@@ -5,6 +5,7 @@ type UnauthorizedHandler = () => void;
 
 let resolveAccessToken: AccessTokenResolver = () => null;
 let handleUnauthorized: UnauthorizedHandler = () => {};
+let unauthorizedHandled = false;
 
 export function configureHttpClient(config: {
   getAccessToken: AccessTokenResolver;
@@ -12,6 +13,11 @@ export function configureHttpClient(config: {
 }) {
   resolveAccessToken = config.getAccessToken;
   handleUnauthorized = config.onUnauthorized;
+
+  const token = resolveAccessToken();
+  if (token) {
+    unauthorizedHandled = false;
+  }
 }
 
 export async function httpRequest<TResponse>(
@@ -40,7 +46,10 @@ export async function httpRequest<TResponse>(
   const body = raw ? (JSON.parse(raw) as TResponse | { message?: string | string[] }) : null;
 
   if (response.status === 401) {
-    handleUnauthorized();
+    if (!unauthorizedHandled) {
+      unauthorizedHandled = true;
+      handleUnauthorized();
+    }
   }
 
   if (!response.ok) {
