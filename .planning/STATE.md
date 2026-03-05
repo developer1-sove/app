@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-03-05T08:55:10.000Z"
+status: executing
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-03-05T09:04:54.483Z"
 last_activity: 2026-03-05 - Execução concluída do plano 01-01 (Wave 0 de testes).
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 25
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State
@@ -26,31 +26,32 @@ See: .planning/PROJECT.md (updated 2026-03-05)
 ## Current Position
 
 Phase: 1 of 7 (Acesso e Workspaces)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-03-05 - Execução concluída do plano 01-01 (Wave 0 de testes).
+Last activity: 2026-03-05 - Execução concluída do plano 01-02 (contrato auth, confirmação e sessão).
 
-Progress: [███░░░░░░░] 25%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
 - Total plans completed: 1
-- Average duration: 13 min
-- Total execution time: 0.2 hours
+- Average duration: 11 min
+- Total execution time: 0.35 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 1 | 13 min | 13 min |
+| 01 | 2 | 21 min | 11 min |
 
 **Recent Trend:**
-- Last 5 plans: 13m
+- Last 5 plans: 13m, 8m
 - Trend: Stable
 
 *Updated after each plan completion*
 | Phase 01 P01 | 13 | 3 tasks | 5 files |
+| Phase 01 P02 | 453 | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,9 @@ Recent decisions affecting current work:
 - Phase 4: Sistema segue sem anotações clínicas no v1.
 - [Phase 01]: Stubs da Wave 0 usam it.todo para preservar feedback rápido sem bloquear próximas waves.
 - [Phase 01]: Validação e2e do plano usa --testPathPatterns para compatibilidade com Jest 30.
+- [Phase 01]: Padronizado contrato único de auth com campos estáveis entre cadastro/login.
+- [Phase 01]: Reenvio de confirmação implementado como resposta idempotente sem enumeração de conta.
+- [Phase 01]: Sessão no app centralizada em SessionProvider com limpeza determinística em 401.
 
 ### Pending Todos
 
@@ -75,6 +79,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-05T08:54:07.892Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-03-05T09:04:54.481Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None

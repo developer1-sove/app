@@ -124,7 +124,7 @@ Phases execute in numeric order: 2 -> 2.1 -> 2.2 -> 3 -> 3.1 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Acesso e Workspaces | 1/4 | In Progress|  |
+| 1. Acesso e Workspaces | 2/4 | In Progress|  |
 | 2. Segurança Multi-tenant | 0/1 | Not started | - |
 | 3. Pacientes e Consentimento | 0/1 | Not started | - |
 | 4. Modelos, Casos e Sessões | 0/1 | Not started | - |
