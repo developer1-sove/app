@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { createClient } from '@supabase/supabase-js';
+import { AuthResponseDto } from './dto/auth-response.dto';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +20,7 @@ export class AuthService {
     );
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthResponseDto> {
     const { data, error } = await this.supabaseAuthClient.auth.signUp({
       email: dto.email,
       password: dto.password,
@@ -31,7 +32,7 @@ export class AuthService {
     });
 
     if (error || !data.user) {
-      throw new UnauthorizedException(error?.message ?? 'Unable to register user');
+      throw new UnauthorizedException('Não foi possível concluir o cadastro.');
     }
 
     await this.prisma.user.upsert({
@@ -50,16 +51,17 @@ export class AuthService {
     return {
       accessToken: data.session?.access_token ?? null,
       refreshToken: data.session?.refresh_token ?? null,
+      expiresIn: data.session?.expires_in ?? null,
       tokenType: data.session?.token_type ?? 'bearer',
       requiresEmailConfirmation: !data.session,
       user: {
         id: data.user.id,
-        email: data.user.email,
+        email: data.user.email ?? dto.email,
       },
     };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthResponseDto> {
     const { data, error } =
       await this.supabaseAuthClient.auth.signInWithPassword({
         email: dto.email,
@@ -67,7 +69,7 @@ export class AuthService {
       });
 
     if (error || !data.user || !data.session) {
-      throw new UnauthorizedException(error?.message ?? 'Invalid credentials');
+      throw new UnauthorizedException('E-mail ou senha inválidos.');
     }
 
     await this.prisma.user.upsert({
@@ -87,6 +89,7 @@ export class AuthService {
       refreshToken: data.session.refresh_token,
       tokenType: data.session.token_type,
       expiresIn: data.session.expires_in,
+      requiresEmailConfirmation: false,
       user: {
         id: data.user.id,
         email: data.user.email,

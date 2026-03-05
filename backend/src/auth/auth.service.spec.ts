@@ -76,6 +76,8 @@ describe('AuthService', () => {
       });
       expect(result.requiresEmailConfirmation).toBe(false);
       expect(result.accessToken).toBe('access-token');
+      expect(result.expiresIn).toBeNull();
+      expect(result.tokenType).toBe('bearer');
       expect(result.user.email).toBe(registerDto.email);
     });
 
@@ -94,15 +96,19 @@ describe('AuthService', () => {
       expect(result.requiresEmailConfirmation).toBe(true);
       expect(result.accessToken).toBeNull();
       expect(result.refreshToken).toBeNull();
+      expect(result.expiresIn).toBeNull();
+      expect(result.tokenType).toBe('bearer');
     });
 
-    it('deve lançar UnauthorizedException quando Supabase falhar no cadastro', async () => {
+    it('deve lançar UnauthorizedException amigável quando Supabase falhar no cadastro', async () => {
       authClientMock.auth.signUp.mockResolvedValue({
         data: { user: null, session: null },
         error: { message: 'sign up failed' },
       });
 
-      await expect(service.register(registerDto)).rejects.toThrow(UnauthorizedException);
+      await expect(service.register(registerDto)).rejects.toThrow(
+        new UnauthorizedException('Não foi possível concluir o cadastro.'),
+      );
     });
   });
 
@@ -134,16 +140,19 @@ describe('AuthService', () => {
       });
       expect(result.accessToken).toBe('access-token');
       expect(result.expiresIn).toBe(3600);
+      expect(result.requiresEmailConfirmation).toBe(false);
       expect(result.user.id).toBe('user-1');
     });
 
-    it('deve lançar UnauthorizedException quando credenciais forem inválidas', async () => {
+    it('deve lançar UnauthorizedException amigável quando credenciais forem inválidas', async () => {
       authClientMock.auth.signInWithPassword.mockResolvedValue({
         data: { user: null, session: null },
         error: { message: 'invalid credentials' },
       });
 
-      await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+      await expect(service.login(loginDto)).rejects.toThrow(
+        new UnauthorizedException('E-mail ou senha inválidos.'),
+      );
     });
   });
 
