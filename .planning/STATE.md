@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-03-05T09:24:51.597Z"
-last_activity: 2026-03-05 - Execução concluída do plano 01-04 (convites e enforcement de papéis por workspace).
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-03-05T09:41:59.529Z"
+last_activity: 2026-03-05 - Execução concluída do plano 01-05 (persistência nativa de sessão e gate de hidratação).
 progress:
   total_phases: 7
-  completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
-  percent: 100
+  completed_phases: 0
+  total_plans: 7
+  completed_plans: 5
+  percent: 71
 ---
 
 # Project State
@@ -26,27 +26,27 @@ See: .planning/PROJECT.md (updated 2026-03-05)
 ## Current Position
 
 Phase: 1 of 7 (Acesso e Workspaces)
-Plan: 4 of 4 in current phase
-Status: Complete
-Last activity: 2026-03-05 - Execução concluída do plano 01-04 (convites e enforcement de papéis por workspace).
+Plan: 5 of 7 in current phase
+Status: In Progress
+Last activity: 2026-03-05 - Execução concluída do plano 01-05 (persistência nativa de sessão e gate de hidratação).
 
-Progress: [██████████] 100%
+Progress: [███████░░░] 71%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
+- Total plans completed: 5
 - Average duration: 5 min
-- Total execution time: 0.33 hours
+- Total execution time: 0.39 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 4 | 20 min | 5 min |
+| 01 | 5 | 23 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 13m, 8m, 7m, 8m
+- Last 5 plans: 13m, 8m, 7m, 8m, 4m
 - Trend: Improving
 
 *Updated after each plan completion*
@@ -54,6 +54,7 @@ Progress: [██████████] 100%
 | Phase 01 P02 | 453 | 3 tasks | 17 files |
 | Phase 01 P03 | 260 | 3 tasks | 8 files |
 | Phase 01 P04 | 451 | 3 tasks | 14 files |
+| Phase 01-acesso-e-workspaces P05 | 230 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Aceite de convite exige correspondência entre e-mail autenticado e e-mail do convite.
 - [Phase 01]: Checks de membership/admin foram centralizados no WorkspaceAccessService para padronizar 403.
 - [Phase 01]: Gate e2e da fase roda com Nest real e Prisma fake em memória para feedback rápido.
+- [Phase 01-acesso-e-workspaces]: Sessao mobile passa a usar SecureStore como persistencia principal.
+- [Phase 01-acesso-e-workspaces]: Navegacao autenticada so e liberada apos fim de isHydrating.
+- [Phase 01-acesso-e-workspaces]: Tratamento de 401 foi deduplicado para limpar sessao uma unica vez por ciclo.
 
 ### Pending Todos
 
@@ -86,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-05T09:24:51.596Z
-Stopped at: Completed 01-04-PLAN.md
+Last session: 2026-03-05T09:41:59.527Z
+Stopped at: Completed 01-05-PLAN.md
 Resume file: None

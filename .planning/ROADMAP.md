@@ -31,13 +31,16 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Sessão permanece ativa entre reinícios do aplicativo até logout explícito.
   3. Usuário cria workspace, alterna entre workspaces onde é membro e vê dados no contexto selecionado.
   4. Admin consegue convidar membro por e-mail e papéis `admin`/`profissional`/`visualizador` afetam permissões visíveis no uso diário.
-**Plans**: 01-01, 01-02, 01-03, 01-04
+**Plans**: 01-01, 01-02, 01-03, 01-04, 01-05, 01-06, 01-07
 
 Plans:
 - [x] 01-01: Stubs de validação (wave 0) e baseline da fase
 - [x] 01-02: Cadastro/login e contrato único de sessão
 - [x] 01-03: Criação/listagem e contexto ativo de workspace
 - [x] 01-04: Convites com aceite e enforcement de papéis
+- [x] 01-05: Persistência nativa de sessão e gate de hidratação
+- [ ] 01-06: Convites e membros na UI do app
+- [ ] 01-07: Enforcements de papéis na experiência diária da UI
 
 ### Phase 2: Segurança Multi-tenant
 **Goal**: Recursos clínicos e storage ficam protegidos por tenant, papel e trilha mínima de auditoria.
@@ -127,7 +130,7 @@ Phases execute in numeric order: 2 -> 2.1 -> 2.2 -> 3 -> 3.1 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Acesso e Workspaces | 4/4 | Complete | 2026-03-05 |
+| 1. Acesso e Workspaces | 5/7 | In Progress | - |
 | 2. Segurança Multi-tenant | 0/1 | Not started | - |
 | 3. Pacientes e Consentimento | 0/1 | Not started | - |
 | 4. Modelos, Casos e Sessões | 0/1 | Not started | - |
