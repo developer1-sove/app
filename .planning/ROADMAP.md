@@ -40,7 +40,7 @@ Plans:
 - [x] 01-04: Convites com aceite e enforcement de papéis
 - [x] 01-05: Persistência nativa de sessão e gate de hidratação
 - [x] 01-06: Convites e membros na UI do app
-- [ ] 01-07: Enforcements de papéis na experiência diária da UI
+- [x] 01-07: Enforcements de papéis na experiência diária da UI
 
 ### Phase 2: Segurança Multi-tenant
 **Goal**: Recursos clínicos e storage ficam protegidos por tenant, papel e trilha mínima de auditoria.
@@ -130,7 +130,7 @@ Phases execute in numeric order: 2 -> 2.1 -> 2.2 -> 3 -> 3.1 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Acesso e Workspaces | 6/7 | In Progress | - |
+| 1. Acesso e Workspaces | 7/7 | Complete | 2026-03-05 |
 | 2. Segurança Multi-tenant | 0/1 | Not started | - |
 | 3. Pacientes e Consentimento | 0/1 | Not started | - |
 | 4. Modelos, Casos e Sessões | 0/1 | Not started | - |
