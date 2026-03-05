@@ -7,17 +7,17 @@
 
 ### Autenticação e Sessão
 
-- [ ] **AUTH-01**: Usuário pode criar conta com e-mail e senha
-- [ ] **AUTH-02**: Usuário pode fazer login e receber token de acesso válido
-- [ ] **AUTH-03**: Usuário autenticado mantém sessão ativa entre reinícios do app
-- [ ] **AUTH-04**: Usuário pode encerrar sessão com logout explícito
+- [x] **AUTH-01**: Usuário pode criar conta com e-mail e senha
+- [x] **AUTH-02**: Usuário pode fazer login e receber token de acesso válido
+- [x] **AUTH-03**: Usuário autenticado mantém sessão ativa entre reinícios do app
+- [x] **AUTH-04**: Usuário pode encerrar sessão com logout explícito
 
 ### Workspace e Membros
 
-- [ ] **WORK-01**: Usuário pode criar workspace com nome e especialidade
-- [ ] **WORK-02**: Usuário pode alternar entre múltiplos workspaces aos quais pertence
-- [ ] **WORK-03**: Admin pode convidar membro para o workspace por e-mail
-- [ ] **WORK-04**: Sistema aplica papéis `admin`, `profissional` e `visualizador` no escopo do workspace
+- [x] **WORK-01**: Usuário pode criar workspace com nome e especialidade
+- [x] **WORK-02**: Usuário pode alternar entre múltiplos workspaces aos quais pertence
+- [x] **WORK-03**: Admin pode convidar membro para o workspace por e-mail
+- [x] **WORK-04**: Sistema aplica papéis `admin`, `profissional` e `visualizador` no escopo do workspace
 
 ### Segurança e Autorização
 
@@ -94,14 +94,14 @@
 
 | Requisito | Fase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
-| AUTH-04 | Phase 1 | Pending |
-| WORK-01 | Phase 1 | Pending |
-| WORK-02 | Phase 1 | Pending |
-| WORK-03 | Phase 1 | Pending |
-| WORK-04 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
+| AUTH-04 | Phase 1 | Complete |
+| WORK-01 | Phase 1 | Complete |
+| WORK-02 | Phase 1 | Complete |
+| WORK-03 | Phase 1 | Complete |
+| WORK-04 | Phase 1 | Complete |
 | SECU-01 | Phase 2 | Pending |
 | SECU-02 | Phase 2 | Pending |
 | SECU-03 | Phase 2 | Pending |
