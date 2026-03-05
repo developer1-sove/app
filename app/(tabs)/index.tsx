@@ -1,8 +1,61 @@
 import { useSession } from '@/src/session/session-provider';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { WorkspaceProvider, useWorkspace } from '@/src/workspace/workspace-provider';
+import { WorkspaceSwitcher } from '@/src/workspace/workspace-switcher';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
-export default function HomeScreen() {
+function HomeWorkspaceScreen() {
   const { session, logout } = useSession();
+  const {
+    activeWorkspace,
+    activeWorkspaceId,
+    createFirstWorkspace,
+    error,
+    isCreating,
+    isLoading,
+    setActiveWorkspaceId,
+    workspaces,
+  } = useWorkspace();
+
+  const [workspaceName, setWorkspaceName] = useState('');
+  const [workspaceSpecialty, setWorkspaceSpecialty] = useState('');
+  const [workspaceTaxId, setWorkspaceTaxId] = useState('');
+
+  async function handleCreateWorkspace() {
+    const normalizedName = workspaceName.trim();
+    if (!normalizedName || isCreating) return;
+
+    try {
+      await createFirstWorkspace({
+        name: normalizedName,
+        specialty: workspaceSpecialty.trim() || undefined,
+        taxId: workspaceTaxId.trim() || undefined,
+      });
+
+      setWorkspaceName('');
+      setWorkspaceSpecialty('');
+      setWorkspaceTaxId('');
+    } catch {
+      // Erro já tratado no provider com mensagem de fallback.
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  const emptyState = workspaces.length === 0;
 
   return (
     <View style={styles.container}>
@@ -11,10 +64,80 @@ export default function HomeScreen() {
         Você entrou como {session?.user.email ?? 'usuário sem e-mail'}.
       </Text>
 
-      <Pressable onPress={() => void logout()} style={styles.button}>
-        <Text style={styles.buttonText}>Sair deste dispositivo</Text>
+      {emptyState ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Crie seu primeiro workspace</Text>
+          <Text style={styles.cardSubtitle}>
+            Esse workspace será seu contexto inicial e você entra como admin.
+          </Text>
+
+          <TextInput
+            onChangeText={setWorkspaceName}
+            placeholder="Nome do workspace"
+            style={styles.input}
+            value={workspaceName}
+          />
+          <TextInput
+            onChangeText={setWorkspaceSpecialty}
+            placeholder="Especialidade (opcional)"
+            style={styles.input}
+            value={workspaceSpecialty}
+          />
+          <TextInput
+            onChangeText={setWorkspaceTaxId}
+            placeholder="CNPJ (opcional)"
+            style={styles.input}
+            value={workspaceTaxId}
+          />
+
+          <Pressable
+            disabled={!workspaceName.trim() || isCreating}
+            onPress={() => void handleCreateWorkspace()}
+            style={[
+              styles.primaryButton,
+              (!workspaceName.trim() || isCreating) && styles.primaryButtonDisabled,
+            ]}>
+            {isCreating ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.primaryButtonText}>Criar workspace</Text>
+            )}
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <View style={styles.activeWorkspaceCard}>
+            <Text style={styles.activeWorkspaceLabel}>Workspace ativo</Text>
+            <Text style={styles.activeWorkspaceName}>{activeWorkspace?.workspace.name ?? 'Sem seleção'}</Text>
+            <Text style={styles.activeWorkspaceMeta}>
+              Papel: {activeWorkspace?.role ?? 'N/A'}
+            </Text>
+          </View>
+
+          <WorkspaceSwitcher
+            activeWorkspaceId={activeWorkspaceId}
+            onSelectWorkspace={(workspaceId) => {
+              void setActiveWorkspaceId(workspaceId);
+            }}
+            workspaces={workspaces}
+          />
+        </>
+      )}
+
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+      <Pressable onPress={() => void logout()} style={styles.logoutButton}>
+        <Text style={styles.logoutButtonText}>Sair deste dispositivo</Text>
       </Pressable>
     </View>
+  );
+}
+
+export default function HomeScreen() {
+  return (
+    <WorkspaceProvider>
+      <HomeWorkspaceScreen />
+    </WorkspaceProvider>
   );
 }
 
@@ -23,6 +146,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
+    backgroundColor: '#F7F8FA',
+  },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#F7F8FA',
   },
   title: {
@@ -35,16 +164,91 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: '#334155',
-    marginBottom: 24,
+    marginBottom: 18,
   },
-  button: {
+  card: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 6,
+  },
+  cardSubtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#475569',
+    marginBottom: 14,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    backgroundColor: '#FFFFFF',
+    marginBottom: 10,
+  },
+  primaryButton: {
+    marginTop: 4,
+    backgroundColor: '#0F172A',
+    borderRadius: 10,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonDisabled: {
+    opacity: 0.65,
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  activeWorkspaceCard: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+  },
+  activeWorkspaceLabel: {
+    fontSize: 12,
+    color: '#475569',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 6,
+  },
+  activeWorkspaceName: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  activeWorkspaceMeta: {
+    marginTop: 4,
+    fontSize: 14,
+    color: '#475569',
+  },
+  errorText: {
+    marginTop: 12,
+    color: '#B91C1C',
+    fontSize: 14,
+  },
+  logoutButton: {
     height: 48,
     borderRadius: 10,
     backgroundColor: '#B91C1C',
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 18,
   },
-  buttonText: {
+  logoutButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
