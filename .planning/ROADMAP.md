@@ -12,7 +12,7 @@ O roadmap v1 entrega o fluxo clínico móvel de ponta a ponta com segurança mul
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Acesso e Workspaces** - Usuário entra no app, mantém sessão e opera no workspace correto.
+- [x] **Phase 1: Acesso e Workspaces** - Usuário entra no app, mantém sessão e opera no workspace correto.
 - [ ] **Phase 2: Segurança Multi-tenant** - Isolamento por tenant, RBAC efetivo e auditoria mínima aplicados no backend.
 - [ ] **Phase 3: Pacientes e Consentimento** - Cadastro, busca e consentimento digital do paciente ficam operáveis.
 - [ ] **Phase 4: Modelos, Casos e Sessões** - Fluxo clínico estruturado por modelo fotográfico, caso e timeline de sessões.
@@ -31,10 +31,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Sessão permanece ativa entre reinícios do aplicativo até logout explícito.
   3. Usuário cria workspace, alterna entre workspaces onde é membro e vê dados no contexto selecionado.
   4. Admin consegue convidar membro por e-mail e papéis `admin`/`profissional`/`visualizador` afetam permissões visíveis no uso diário.
-**Plans**: TBD
+**Plans**: 01-01, 01-02, 01-03, 01-04
 
 Plans:
-- [ ] 01-01: TBD
+- [x] 01-01: Stubs de validação (wave 0) e baseline da fase
+- [x] 01-02: Cadastro/login e contrato único de sessão
+- [x] 01-03: Criação/listagem e contexto ativo de workspace
+- [x] 01-04: Convites com aceite e enforcement de papéis
 
 ### Phase 2: Segurança Multi-tenant
 **Goal**: Recursos clínicos e storage ficam protegidos por tenant, papel e trilha mínima de auditoria.
@@ -124,7 +127,7 @@ Phases execute in numeric order: 2 -> 2.1 -> 2.2 -> 3 -> 3.1 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Acesso e Workspaces | 2/4 | In Progress|  |
+| 1. Acesso e Workspaces | 4/4 | Complete | 2026-03-05 |
 | 2. Segurança Multi-tenant | 0/1 | Not started | - |
 | 3. Pacientes e Consentimento | 0/1 | Not started | - |
 | 4. Modelos, Casos e Sessões | 0/1 | Not started | - |
