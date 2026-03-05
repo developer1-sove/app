@@ -6,6 +6,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 
 interface SessionContextValue {
   session: PersistedSession | null;
+  isHydrating: boolean;
   isBootstrapping: boolean;
   isAuthenticated: boolean;
   signIn: (payload: LoginPayload) => Promise<{ requiresEmailConfirmation: boolean; email: string }>;
@@ -18,7 +19,7 @@ const SessionContext = createContext<SessionContextValue | undefined>(undefined)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [session, setSession] = useState<PersistedSession | null>(null);
-  const [isBootstrapping, setIsBootstrapping] = useState(true);
+  const [isHydrating, setIsHydrating] = useState(true);
 
   const persistAuthenticatedSession = useCallback(async (nextSession: PersistedSession) => {
     setSession(nextSession);
@@ -33,13 +34,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void (async () => {
-      const storedSession = await loadSession();
-      if (storedSession?.accessToken) {
-        setSession(storedSession);
-      } else {
+      try {
+        const storedSession = await loadSession();
+        if (storedSession?.accessToken) {
+          setSession(storedSession);
+        } else {
+          await clearSession();
+        }
+      } catch {
+        setSession(null);
         await clearSession();
+      } finally {
+        setIsHydrating(false);
       }
-      setIsBootstrapping(false);
     })();
   }, []);
 
@@ -103,13 +110,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionContextValue>(
     () => ({
       session,
-      isBootstrapping,
+      isHydrating,
+      isBootstrapping: isHydrating,
       isAuthenticated: Boolean(session?.accessToken),
       signIn,
       signUp,
       logout,
     }),
-    [isBootstrapping, logout, session, signIn, signUp],
+    [isHydrating, logout, session, signIn, signUp],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

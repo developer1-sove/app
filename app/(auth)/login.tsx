@@ -1,6 +1,6 @@
 import { useSession } from '@/src/session/session-provider';
 import { Link, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,11 +14,17 @@ import {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { signIn } = useSession();
+  const { isAuthenticated, isHydrating, signIn } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isHydrating && isAuthenticated) {
+      router.replace('/(tabs)');
+    }
+  }, [isAuthenticated, isHydrating, router]);
 
   async function handleSubmit() {
     const normalizedEmail = email.trim().toLowerCase();
