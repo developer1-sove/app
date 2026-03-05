@@ -20,6 +20,12 @@ enum WorkspaceRole {
   VIEWER
 }
 
+enum WorkspaceInvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
 enum CaseStatus {
   IN_PROGRESS
   COMPLETED
@@ -40,6 +46,8 @@ model User {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
   memberships  WorkspaceMember[]
+  sentWorkspaceInvitations WorkspaceInvitation[] @relation("WorkspaceInvitationInviter")
+  acceptedWorkspaceInvitations WorkspaceInvitation[] @relation("WorkspaceInvitationAccepter")
 
   @@map("users")
 }
@@ -54,6 +62,7 @@ model Workspace {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
   members     WorkspaceMember[]
+  invitations WorkspaceInvitation[]
   templates   PhotoTemplate[]
   patients    Patient[]
 
@@ -71,6 +80,27 @@ model WorkspaceMember {
 
   @@unique([workspaceId, userId])
   @@map("workspace_members")
+}
+
+model WorkspaceInvitation {
+  id               String                    @id @default(cuid())
+  workspaceId      String
+  inviterUserId    String
+  inviteeEmail     String
+  role             WorkspaceRole             @default(PROFESSIONAL)
+  token            String                    @unique
+  status           WorkspaceInvitationStatus @default(PENDING)
+  expiresAt        DateTime
+  acceptedAt       DateTime?
+  acceptedByUserId String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  workspace        Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter          User                      @relation("WorkspaceInvitationInviter", fields: [inviterUserId], references: [id], onDelete: Cascade)
+  acceptedBy       User?                     @relation("WorkspaceInvitationAccepter", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, inviteeEmail, status])
+  @@map("workspace_invitations")
 }
 
 model PhotoTemplate {

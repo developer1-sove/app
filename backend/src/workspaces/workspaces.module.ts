@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { WorkspacesController } from './workspaces.controller';
 import { WorkspacesService } from './workspaces.service';
+import { WorkspaceInvitationsService } from './workspace-invitations.service';
 
 @Module({
   controllers: [WorkspacesController],
-  providers: [WorkspacesService],
+  providers: [WorkspacesService, WorkspaceInvitationsService],
 })
 export class WorkspacesModule {}
