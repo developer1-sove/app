@@ -4,4 +4,4 @@ export enum WorkspaceRole {
   VIEWER = 'VIEWER',
 }
 
-export const ADMIN_WORKSPACE_ROLES = [WorkspaceRole.ADMIN] as const;
+export const ADMIN_WORKSPACE_ROLES: WorkspaceRole[] = [WorkspaceRole.ADMIN];

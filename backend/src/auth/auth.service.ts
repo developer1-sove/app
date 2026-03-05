@@ -95,7 +95,7 @@ export class AuthService {
       requiresEmailConfirmation: false,
       user: {
         id: data.user.id,
-        email: data.user.email,
+        email: data.user.email ?? null,
       },
     };
   }
