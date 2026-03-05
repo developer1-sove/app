@@ -16,17 +16,25 @@ import {
   InvitationFlowResult,
   mapInvitationAcceptError,
 } from '@/src/workspace/workspace-invitations';
+import {
+  resolveWorkspaceAbilities,
+  WorkspaceAbilities,
+  WorkspaceRole,
+} from '@/src/workspace/role-abilities';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 interface WorkspaceContextValue {
   workspaces: WorkspaceMembership[];
   activeWorkspaceId: string | null;
   activeWorkspace: WorkspaceMembership | null;
+  activeWorkspaceRole: WorkspaceRole | null;
+  workspaceAbilities: WorkspaceAbilities;
   isLoading: boolean;
   isCreating: boolean;
   isAcceptingInvitation: boolean;
+  isSwitchingWorkspace: boolean;
   error: string | null;
-  refreshWorkspaces: () => Promise<void>;
+  refreshWorkspaces: (preferredWorkspaceId?: string) => Promise<void>;
   createFirstWorkspace: (payload: CreateWorkspacePayload) => Promise<void>;
   acceptInvitation: (tokenOrCode: string) => Promise<InvitationFlowResult>;
   setActiveWorkspaceId: (workspaceId: string) => Promise<void>;
@@ -41,6 +49,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [isAcceptingInvitation, setIsAcceptingInvitation] = useState(false);
+  const [isSwitchingWorkspace, setIsSwitchingWorkspace] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const resolveActiveWorkspace = useCallback(
@@ -85,7 +94,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [activeWorkspaceId, session?.user.id],
   );
 
-  const refreshWorkspaces = useCallback(async () => {
+  const refreshWorkspaces = useCallback(async (preferredWorkspaceId?: string) => {
     if (!isAuthenticated) {
       setWorkspaces([]);
       setActiveWorkspaceIdState(null);
@@ -99,7 +108,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     try {
       const memberships = await listWorkspaces();
       setWorkspaces(memberships);
-      await resolveActiveWorkspace(memberships);
+      await resolveActiveWorkspace(memberships, preferredWorkspaceId);
     } catch {
       setError('Não foi possível carregar seus workspaces agora.');
       setWorkspaces([]);
@@ -145,8 +154,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         activeWorkspaceId: workspaceId,
         lastWorkspaceId: workspaceId,
       });
+
+      setIsSwitchingWorkspace(true);
+      setError(null);
+      try {
+        await refreshWorkspaces(workspaceId);
+      } catch {
+        setError('Não foi possível revalidar permissões do workspace selecionado.');
+      } finally {
+        setIsSwitchingWorkspace(false);
+      }
     },
-    [session?.user.id, workspaces],
+    [refreshWorkspaces, session?.user.id, workspaces],
   );
 
   const acceptInvitation = useCallback(
@@ -176,15 +195,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [refreshWorkspaces],
   );
 
+  const activeWorkspace =
+    workspaces.find((workspace) => workspace.workspaceId === activeWorkspaceId) ?? null;
+  const activeWorkspaceRole = activeWorkspace?.role ?? null;
+  const workspaceAbilities = resolveWorkspaceAbilities(activeWorkspaceRole);
+
   const value = useMemo<WorkspaceContextValue>(
     () => ({
       workspaces,
       activeWorkspaceId,
-      activeWorkspace:
-        workspaces.find((workspace) => workspace.workspaceId === activeWorkspaceId) ?? null,
+      activeWorkspace,
+      activeWorkspaceRole,
+      workspaceAbilities,
       isLoading,
       isCreating,
       isAcceptingInvitation,
+      isSwitchingWorkspace,
       error,
       refreshWorkspaces,
       createFirstWorkspace,
@@ -193,14 +219,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }),
     [
       activeWorkspaceId,
+      activeWorkspace,
+      activeWorkspaceRole,
       createFirstWorkspace,
       error,
       acceptInvitation,
       isCreating,
       isAcceptingInvitation,
       isLoading,
+      isSwitchingWorkspace,
       refreshWorkspaces,
       setActiveWorkspaceId,
+      workspaceAbilities,
       workspaces,
     ],
   );
