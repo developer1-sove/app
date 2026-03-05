@@ -105,6 +105,14 @@ function HomeWorkspaceScreen() {
               <Text style={styles.primaryButtonText}>Criar workspace</Text>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={() => {
+              router.push('/(tabs)/workspace-members');
+            }}
+            style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>Tenho um convite para aceitar</Text>
+          </Pressable>
         </View>
       ) : (
         <>

@@ -35,8 +35,10 @@ const statusLabels: Record<WorkspaceInvitation['status'], string> = {
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function WorkspaceMembersScreen() {
-  const { activeWorkspace, activeWorkspaceId } = useWorkspace();
+  const { acceptInvitation, activeWorkspace, activeWorkspaceId, isAcceptingInvitation } =
+    useWorkspace();
   const [email, setEmail] = useState('');
+  const [invitationCode, setInvitationCode] = useState('');
   const [role, setRole] = useState<WorkspaceInvitationRole>('PROFESSIONAL');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingList, setIsLoadingList] = useState(false);
@@ -119,6 +121,17 @@ function WorkspaceMembersScreen() {
     }
   }
 
+  async function handleAcceptInvitation() {
+    const result = await acceptInvitation(invitationCode);
+    if (result.status === 'ACCEPTED') {
+      setSuccess(result.message);
+      setInvitationCode('');
+      return;
+    }
+
+    setError(result.message);
+  }
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Membros do workspace</Text>
@@ -176,6 +189,33 @@ function WorkspaceMembersScreen() {
 
       {success ? <Text style={styles.successText}>{success}</Text> : null}
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Aceitar convite</Text>
+        <Text style={styles.cardText}>
+          Cole o token ou link recebido para entrar em um workspace existente.
+        </Text>
+        <TextInput
+          autoCapitalize="none"
+          onChangeText={setInvitationCode}
+          placeholder="Token ou link do convite"
+          style={styles.input}
+          value={invitationCode}
+        />
+        <Pressable
+          disabled={!invitationCode.trim() || isAcceptingInvitation}
+          onPress={() => void handleAcceptInvitation()}
+          style={[
+            styles.primaryButton,
+            (!invitationCode.trim() || isAcceptingInvitation) && styles.primaryButtonDisabled,
+          ]}>
+          {isAcceptingInvitation ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.primaryButtonText}>Aceitar convite</Text>
+          )}
+        </Pressable>
+      </View>
 
       <View style={styles.card}>
         <View style={styles.pendingHeader}>

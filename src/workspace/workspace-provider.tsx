@@ -1,4 +1,5 @@
 import {
+  acceptWorkspaceInvitation,
   createWorkspace,
   CreateWorkspacePayload,
   listWorkspaces,
@@ -9,6 +10,12 @@ import {
   loadWorkspaceContext,
   saveWorkspaceContext,
 } from '@/src/session/session-storage';
+import {
+  acceptedInvitationResult,
+  extractInvitationToken,
+  InvitationFlowResult,
+  mapInvitationAcceptError,
+} from '@/src/workspace/workspace-invitations';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 interface WorkspaceContextValue {
@@ -17,9 +24,11 @@ interface WorkspaceContextValue {
   activeWorkspace: WorkspaceMembership | null;
   isLoading: boolean;
   isCreating: boolean;
+  isAcceptingInvitation: boolean;
   error: string | null;
   refreshWorkspaces: () => Promise<void>;
   createFirstWorkspace: (payload: CreateWorkspacePayload) => Promise<void>;
+  acceptInvitation: (tokenOrCode: string) => Promise<InvitationFlowResult>;
   setActiveWorkspaceId: (workspaceId: string) => Promise<void>;
 }
 
@@ -31,6 +40,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [activeWorkspaceId, setActiveWorkspaceIdState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [isAcceptingInvitation, setIsAcceptingInvitation] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const resolveActiveWorkspace = useCallback(
@@ -139,6 +149,33 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [session?.user.id, workspaces],
   );
 
+  const acceptInvitation = useCallback(
+    async (tokenOrCode: string) => {
+      const token = extractInvitationToken(tokenOrCode);
+      if (!token) {
+        return {
+          status: 'INVALID',
+          message: 'Informe um token ou link válido de convite.',
+        };
+      }
+
+      setIsAcceptingInvitation(true);
+      setError(null);
+      try {
+        await acceptWorkspaceInvitation({ token });
+        await refreshWorkspaces();
+        return acceptedInvitationResult();
+      } catch (acceptError) {
+        const mapped = mapInvitationAcceptError(acceptError);
+        setError(mapped.message);
+        return mapped;
+      } finally {
+        setIsAcceptingInvitation(false);
+      }
+    },
+    [refreshWorkspaces],
+  );
+
   const value = useMemo<WorkspaceContextValue>(
     () => ({
       workspaces,
@@ -147,16 +184,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         workspaces.find((workspace) => workspace.workspaceId === activeWorkspaceId) ?? null,
       isLoading,
       isCreating,
+      isAcceptingInvitation,
       error,
       refreshWorkspaces,
       createFirstWorkspace,
+      acceptInvitation,
       setActiveWorkspaceId,
     }),
     [
       activeWorkspaceId,
       createFirstWorkspace,
       error,
+      acceptInvitation,
       isCreating,
+      isAcceptingInvitation,
       isLoading,
       refreshWorkspaces,
       setActiveWorkspaceId,
