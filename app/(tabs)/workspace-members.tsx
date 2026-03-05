@@ -5,7 +5,7 @@ import {
   WorkspaceInvitationRole,
 } from '@/src/api/workspace-api';
 import { WorkspaceProvider, useWorkspace } from '@/src/workspace/workspace-provider';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -32,6 +32,8 @@ const statusLabels: Record<WorkspaceInvitation['status'], string> = {
   ALREADY_ACCEPTED: 'Já aceito',
 };
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function WorkspaceMembersScreen() {
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const [email, setEmail] = useState('');
@@ -41,9 +43,40 @@ function WorkspaceMembersScreen() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([]);
+  const [isRefreshingList, setIsRefreshingList] = useState(false);
 
   const isAdmin = activeWorkspace?.role === 'ADMIN';
   const canSubmit = Boolean(activeWorkspaceId && isAdmin && email.trim() && !isSubmitting);
+
+  const loadInvitations = useCallback(
+    async (mode: 'initial' | 'refresh' = 'initial') => {
+      if (!activeWorkspaceId || !isAdmin) {
+        setInvitations([]);
+        return;
+      }
+
+      if (mode === 'initial') {
+        setIsLoadingList(true);
+      } else {
+        setIsRefreshingList(true);
+      }
+      setError(null);
+
+      try {
+        const items = await listWorkspaceInvitations(activeWorkspaceId);
+        setInvitations(items);
+      } catch {
+        setError('Não foi possível carregar os convites pendentes.');
+      } finally {
+        if (mode === 'initial') {
+          setIsLoadingList(false);
+        } else {
+          setIsRefreshingList(false);
+        }
+      }
+    },
+    [activeWorkspaceId, isAdmin],
+  );
 
   useEffect(() => {
     if (!activeWorkspaceId || !isAdmin) {
@@ -51,31 +84,8 @@ function WorkspaceMembersScreen() {
       return;
     }
 
-    let isMounted = true;
-    setIsLoadingList(true);
-    setError(null);
-
-    void listWorkspaceInvitations(activeWorkspaceId)
-      .then((items) => {
-        if (isMounted) {
-          setInvitations(items);
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setError('Não foi possível carregar os convites pendentes.');
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoadingList(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [activeWorkspaceId, isAdmin]);
+    void loadInvitations('initial');
+  }, [activeWorkspaceId, isAdmin, loadInvitations]);
 
   const pendingInvitations = useMemo(
     () => invitations.filter((invitation) => invitation.status === 'PENDING'),
@@ -84,13 +94,19 @@ function WorkspaceMembersScreen() {
 
   async function handleInvite() {
     if (!activeWorkspaceId || !canSubmit) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!emailPattern.test(normalizedEmail)) {
+      setError('Informe um e-mail válido para enviar o convite.');
+      setSuccess(null);
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
     setSuccess(null);
     try {
       const invitation = await createWorkspaceInvitation(activeWorkspaceId, {
-        email: email.trim(),
+        email: normalizedEmail,
         role,
       });
       setInvitations((previous) => [invitation, ...previous]);
@@ -162,7 +178,19 @@ function WorkspaceMembersScreen() {
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Convites pendentes</Text>
+        <View style={styles.pendingHeader}>
+          <Text style={styles.cardTitle}>Convites pendentes</Text>
+          <Pressable
+            disabled={isLoadingList || isRefreshingList || !activeWorkspaceId || !isAdmin}
+            onPress={() => {
+              void loadInvitations('refresh');
+            }}
+            style={styles.refreshButton}>
+            <Text style={styles.refreshButtonText}>
+              {isRefreshingList ? 'Atualizando...' : 'Atualizar'}
+            </Text>
+          </Pressable>
+        </View>
         {isLoadingList ? <ActivityIndicator /> : null}
         {!isLoadingList && pendingInvitations.length === 0 ? (
           <Text style={styles.cardText}>Nenhum convite pendente no momento.</Text>
@@ -219,6 +247,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#0F172A',
+  },
+  pendingHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  refreshButton: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  refreshButtonText: {
+    color: '#334155',
+    fontSize: 12,
+    fontWeight: '600',
   },
   cardText: {
     color: '#475569',
