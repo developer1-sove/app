@@ -1,6 +1,7 @@
 import { useSession } from '@/src/session/session-provider';
 import { WorkspaceProvider, useWorkspace } from '@/src/workspace/workspace-provider';
 import { WorkspaceSwitcher } from '@/src/workspace/workspace-switcher';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 
 function HomeWorkspaceScreen() {
+  const router = useRouter();
   const { session, logout } = useSession();
   const {
     activeWorkspace,
@@ -121,6 +123,13 @@ function HomeWorkspaceScreen() {
             }}
             workspaces={workspaces}
           />
+          <Pressable
+            onPress={() => {
+              router.push('/(tabs)/workspace-members');
+            }}
+            style={styles.secondaryButton}>
+            <Text style={styles.secondaryButtonText}>Gerenciar membros e convites</Text>
+          </Pressable>
         </>
       )}
 
@@ -251,6 +260,21 @@ const styles = StyleSheet.create({
   logoutButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#94A3B8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+    backgroundColor: '#FFFFFF',
+  },
+  secondaryButtonText: {
+    color: '#0F172A',
+    fontSize: 14,
     fontWeight: '600',
   },
 });

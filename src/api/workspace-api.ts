@@ -21,12 +21,69 @@ export interface CreateWorkspacePayload {
   taxId?: string;
 }
 
+export type WorkspaceInvitationRole = WorkspaceMembership['role'];
+
+export type WorkspaceInvitationStatus =
+  | 'PENDING'
+  | 'ACCEPTED'
+  | 'EXPIRED'
+  | 'INVALID'
+  | 'ALREADY_ACCEPTED';
+
+export interface WorkspaceInvitation {
+  id: string;
+  workspaceId: string;
+  email: string;
+  role: WorkspaceInvitationRole;
+  status: WorkspaceInvitationStatus;
+  token: string;
+  expiresAt: string;
+  createdAt?: string;
+  acceptedAt?: string | null;
+}
+
+export interface CreateWorkspaceInvitationPayload {
+  email: string;
+  role: WorkspaceInvitationRole;
+}
+
+export interface AcceptWorkspaceInvitationPayload {
+  token: string;
+}
+
+export interface AcceptWorkspaceInvitationResult {
+  workspaceId: string;
+  role: WorkspaceInvitationRole;
+  status: WorkspaceInvitationStatus;
+}
+
 export function listWorkspaces() {
   return httpRequest<WorkspaceMembership[]>('/workspaces');
 }
 
 export function createWorkspace(payload: CreateWorkspacePayload) {
   return httpRequest<Workspace>('/workspaces', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listWorkspaceInvitations(workspaceId: string) {
+  return httpRequest<WorkspaceInvitation[]>(`/workspaces/${workspaceId}/invitations`);
+}
+
+export function createWorkspaceInvitation(
+  workspaceId: string,
+  payload: CreateWorkspaceInvitationPayload,
+) {
+  return httpRequest<WorkspaceInvitation>(`/workspaces/${workspaceId}/invitations`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function acceptWorkspaceInvitation(payload: AcceptWorkspaceInvitationPayload) {
+  return httpRequest<AcceptWorkspaceInvitationResult>('/workspaces/invitations/accept', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
