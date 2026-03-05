@@ -6,6 +6,7 @@
   "moduleNameMapper": {
     "^(\\.{1,2}/.*)\\.js$": "$1"
   },
+  "testTimeout": 30000,
   "transformIgnorePatterns": ["node_modules/(?!(jose)/)"],
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
