@@ -94,46 +94,46 @@
 
 | Requisito | Fase | Status |
 |-------------|-------|--------|
-| AUTH-01 | A definir | Pending |
-| AUTH-02 | A definir | Pending |
-| AUTH-03 | A definir | Pending |
-| AUTH-04 | A definir | Pending |
-| WORK-01 | A definir | Pending |
-| WORK-02 | A definir | Pending |
-| WORK-03 | A definir | Pending |
-| WORK-04 | A definir | Pending |
-| SECU-01 | A definir | Pending |
-| SECU-02 | A definir | Pending |
-| SECU-03 | A definir | Pending |
-| SECU-04 | A definir | Pending |
-| MODL-01 | A definir | Pending |
-| MODL-02 | A definir | Pending |
-| MODL-03 | A definir | Pending |
-| PATI-01 | A definir | Pending |
-| PATI-02 | A definir | Pending |
-| PATI-03 | A definir | Pending |
-| PATI-04 | A definir | Pending |
-| CASE-01 | A definir | Pending |
-| CASE-02 | A definir | Pending |
-| CASE-03 | A definir | Pending |
-| CASE-04 | A definir | Pending |
-| CASE-05 | A definir | Pending |
-| MEDI-01 | A definir | Pending |
-| MEDI-02 | A definir | Pending |
-| MEDI-03 | A definir | Pending |
-| RESU-01 | A definir | Pending |
-| RESU-02 | A definir | Pending |
-| RESU-03 | A definir | Pending |
-| RESU-04 | A definir | Pending |
-| QUAL-01 | A definir | Pending |
-| QUAL-02 | A definir | Pending |
-| QUAL-03 | A definir | Pending |
+| AUTH-01 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Pending |
+| AUTH-04 | Phase 1 | Pending |
+| WORK-01 | Phase 1 | Pending |
+| WORK-02 | Phase 1 | Pending |
+| WORK-03 | Phase 1 | Pending |
+| WORK-04 | Phase 1 | Pending |
+| SECU-01 | Phase 2 | Pending |
+| SECU-02 | Phase 2 | Pending |
+| SECU-03 | Phase 2 | Pending |
+| SECU-04 | Phase 2 | Pending |
+| QUAL-03 | Phase 2 | Pending |
+| PATI-01 | Phase 3 | Pending |
+| PATI-02 | Phase 3 | Pending |
+| PATI-03 | Phase 3 | Pending |
+| PATI-04 | Phase 3 | Pending |
+| MODL-01 | Phase 4 | Pending |
+| MODL-02 | Phase 4 | Pending |
+| MODL-03 | Phase 4 | Pending |
+| CASE-01 | Phase 4 | Pending |
+| CASE-02 | Phase 4 | Pending |
+| CASE-03 | Phase 4 | Pending |
+| CASE-04 | Phase 4 | Pending |
+| CASE-05 | Phase 4 | Pending |
+| MEDI-01 | Phase 5 | Pending |
+| MEDI-02 | Phase 5 | Pending |
+| MEDI-03 | Phase 5 | Pending |
+| RESU-01 | Phase 6 | Pending |
+| RESU-02 | Phase 6 | Pending |
+| RESU-03 | Phase 6 | Pending |
+| RESU-04 | Phase 6 | Pending |
+| QUAL-01 | Phase 7 | Pending |
+| QUAL-02 | Phase 7 | Pending |
 
 **Cobertura:**
 - Requisitos v1: 34 total
-- Mapeados para fases: 0
-- Não mapeados: 34 ⚠️
+- Mapeados para fases: 34
+- Não mapeados: 0 ✅
 
 ---
 *Requisitos definidos: 2026-03-05*
-*Última atualização: 2026-03-05 após definição inicial*
+*Última atualização: 2026-03-05 após criação do roadmap*
