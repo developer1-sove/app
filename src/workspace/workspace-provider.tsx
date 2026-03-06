@@ -44,7 +44,7 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const { session, isAuthenticated } = useSession();
+  const { session, isAuthenticated, isAuthReady } = useSession();
   const [workspaces, setWorkspaces] = useState<WorkspaceMembership[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceIdState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -52,6 +52,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [isAcceptingInvitation, setIsAcceptingInvitation] = useState(false);
   const [isSwitchingWorkspace, setIsSwitchingWorkspace] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canLoadProtectedWorkspaces = isAuthenticated && isAuthReady;
 
   const resolveActiveWorkspace = useCallback(
     async (memberships: WorkspaceMembership[], preferredWorkspaceId?: string) => {
@@ -104,6 +105,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    if (!isAuthReady) {
+      setIsLoading(true);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     try {
@@ -117,11 +123,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [isAuthenticated, resolveActiveWorkspace]);
+  }, [isAuthReady, isAuthenticated, resolveActiveWorkspace]);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      void refreshWorkspaces();
+      return;
+    }
+
+    if (!canLoadProtectedWorkspaces) {
+      setIsLoading(true);
+      return;
+    }
+
     void refreshWorkspaces();
-  }, [refreshWorkspaces]);
+  }, [canLoadProtectedWorkspaces, isAuthenticated, refreshWorkspaces]);
 
   const createFirstWorkspace = useCallback(
     async (payload: CreateWorkspacePayload) => {

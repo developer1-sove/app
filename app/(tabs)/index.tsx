@@ -170,6 +170,16 @@ function HomeWorkspaceScreen() {
 }
 
 export default function HomeScreen() {
+  const { isAuthReady } = useSession();
+
+  if (!isAuthReady) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
   return (
     <WorkspaceProvider>
       <HomeWorkspaceScreen />
