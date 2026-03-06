@@ -1,48 +1,63 @@
 ---
 phase: 01-acesso-e-workspaces
-status: gaps_found
-verified_at: 2026-03-05
+status: human_needed
+verified_at: 2026-03-06
+verified_after_plans:
+  - 01-05
+  - 01-06
+  - 01-07
+  - 01-08
+focus_requirements:
+  - AUTH-03
+  - WORK-03
+  - WORK-04
 ---
 
-# Verificação da Fase 01 — Acesso e Workspaces
+# Verificação da Fase 01 — Revalidação pós gap plans
 
 ## Escopo auditado
 - `.planning/ROADMAP.md`
 - `.planning/REQUIREMENTS.md`
-- `.planning/phases/01-acesso-e-workspaces/01-01-PLAN.md`
-- `.planning/phases/01-acesso-e-workspaces/01-02-PLAN.md`
-- `.planning/phases/01-acesso-e-workspaces/01-03-PLAN.md`
-- `.planning/phases/01-acesso-e-workspaces/01-04-PLAN.md`
-- `.planning/phases/01-acesso-e-workspaces/01-01-SUMMARY.md`
-- `.planning/phases/01-acesso-e-workspaces/01-02-SUMMARY.md`
-- `.planning/phases/01-acesso-e-workspaces/01-03-SUMMARY.md`
-- `.planning/phases/01-acesso-e-workspaces/01-04-SUMMARY.md`
-- Código relevante em `backend/src`, `backend/test`, `app/` e `src/`
+- `.planning/phases/01-acesso-e-workspaces/01-05-PLAN.md`
+- `.planning/phases/01-acesso-e-workspaces/01-06-PLAN.md`
+- `.planning/phases/01-acesso-e-workspaces/01-07-PLAN.md`
+- `.planning/phases/01-acesso-e-workspaces/01-05-SUMMARY.md`
+- `.planning/phases/01-acesso-e-workspaces/01-06-SUMMARY.md`
+- `.planning/phases/01-acesso-e-workspaces/01-07-SUMMARY.md`
+- `.planning/phases/01-acesso-e-workspaces/01-08-PLAN.md`
+- `.planning/phases/01-acesso-e-workspaces/01-08-SUMMARY.md`
+- Código relevante em `app/`, `src/` e `backend/src/workspaces`
 
-## Evidências de execução
-- `npm --prefix backend run test -- --runInBand auth` ✅ (7 passed, 2 todo)
-- `npm --prefix backend run test -- --runInBand workspaces` ✅ (10 passed, 1 todo)
-- `npm --prefix backend run test:e2e -- --runInBand phase1-auth-workspace` ✅ (2 passed)
+## Evidências automatizadas executadas
+- `npm run lint` ✅
+- `npm --prefix backend run test -- --runInBand workspaces --testNamePattern="invitation|accept"` ✅
+- `npm --prefix backend run test -- --runInBand workspaces --testNamePattern="role|admin|403"` ✅
+- `npm --prefix backend run test:e2e -- --runInBand phase1-auth-workspace` ✅
 
-## Cobertura por Requirement ID
+## Cobertura dos requisitos alvo
 
-| Requirement | Status | Evidências | Veredito |
+| Requirement | Status | Evidências principais | Veredito |
 |---|---|---|---|
-| AUTH-01 | covered | `backend/src/auth/auth.service.ts` (`register`), `backend/src/auth/auth.controller.ts`, `app/(auth)/register.tsx`, `backend/src/auth/auth.service.spec.ts` | Cadastro com e-mail/senha implementado e testado. |
-| AUTH-02 | covered | `backend/src/auth/auth.service.ts` (`login`, `resendConfirmation`), `app/(auth)/login.tsx`, `app/(auth)/email-confirmation.tsx`, `backend/src/auth/auth.service.spec.ts` | Login/token e reenvio de confirmação implementados e cobertos. |
-| AUTH-03 | partial | `src/session/session-provider.tsx`, `src/session/session-storage.ts` | Persistência entre reinícios só está garantida no web (`localStorage`). Em ambiente nativo há fallback em memória, que não persiste após reinício real do app. |
-| AUTH-04 | covered | `src/session/session-provider.tsx` (`logout`), `app/(tabs)/index.tsx` (botão "Sair deste dispositivo"), `src/api/http-client.ts` (cleanup em `401`) | Logout explícito no app implementado com limpeza de sessão local. |
-| WORK-01 | covered | `backend/src/workspaces/workspaces.service.ts` (`create`), `backend/src/workspaces/workspaces.controller.ts`, `app/(tabs)/index.tsx`, `backend/src/workspaces/workspaces.service.spec.ts` | Criação de workspace com dono como `ADMIN` implementada e testada. |
-| WORK-02 | covered | `backend/src/workspaces/workspaces.service.ts` (`listByUser`), `src/workspace/workspace-provider.tsx`, `src/workspace/workspace-switcher.tsx` | Alternância entre múltiplos workspaces está implementada no app. |
-| WORK-03 | partial | `backend/src/workspaces/workspace-invitations.service.ts`, `backend/src/workspaces/workspaces.controller.ts`, `backend/test/phase1-auth-workspace.e2e-spec.ts` | Fluxo de convite existe no backend/e2e, porém não há fluxo de convite/aceite exposto no app para uso diário do usuário final. |
-| WORK-04 | partial | `backend/src/workspaces/workspace-access.service.ts`, `backend/src/common/enums/role.enum.ts`, `backend/src/workspaces/workspace-access.service.spec.ts`, `backend/test/phase1-auth-workspace.e2e-spec.ts` | Enforcement de papéis no backend existe (403 para não-admin), mas sem fechamento de permissões visíveis no app. |
+| AUTH-03 | Implementado + refeito após falha manual | `src/session/session-storage.ts` (persistência nativa), `src/session/session-provider.tsx` (bootstrap auth + refs operacionais), `src/api/http-client.ts` (proteção contra `401` em bootstrap), `src/workspace/workspace-provider.tsx` (gate por `isAuthReady`), `app/_layout.tsx` e `app/(tabs)/_layout.tsx` (mount protegido) | Implementação ajustada após FAIL manual; revalidação humana obrigatória em dispositivo para aceite final. |
+| WORK-03 | Implementado + testado | `app/(tabs)/workspace-members.tsx` (convite/aceite), `src/workspace/workspace-invitations.ts` (token/link + estados), `src/workspace/workspace-provider.tsx` (refresh pós-aceite), `backend/src/workspaces/workspaces.controller.ts` (`GET/POST invitations`), e2e `phase1-auth-workspace` | Fechado. |
+| WORK-04 | Implementado + testado | `src/workspace/role-abilities.ts` (matriz única), `app/(tabs)/workspace-members.tsx` e `app/(tabs)/index.tsx` (guards visuais), `backend/src/workspaces/workspace-access.service.ts` (codes 403 estáveis), testes `role|admin|403` | Fechado. |
 
-## Lacunas reais encontradas
-1. **AUTH-03 não fechado para mobile nativo**: sessão não persiste entre reinícios reais do aplicativo fora do web.
-2. **WORK-03 incompleto na experiência do usuário**: convite/aceite sem interface no app.
-3. **WORK-04 incompleto na camada de uso diário**: regras de papel estão no backend, mas sem correspondência clara de visibilidade/ações na UI.
+## Evidências manuais executadas em runtime real
+1. **AUTH-03 em iPhone (Expo Go)**
+   - Resultado: **FAIL**
+   - Evidência: após login bem-sucedido, encerrar o app completamente e reabrir pelo Expo Go levou de volta à tela de login.
+   - Implicação: a sessão persistida não está sendo restaurada com sucesso até o fim do boot, ou está sendo invalidada logo após a reidratação.
+2. **AUTH-03 logout persistente**
+   - Resultado: **PASS**
+   - Evidência: após logout explícito, encerrar e reabrir o app manteve a tela de login.
+   - Implicação: limpeza de sessão persistida funciona; o gap está concentrado no caminho de restauração/cold start.
+
+## Testes manuais ainda pendentes
+1. **WORK-04 troca de contexto com papéis distintos:**
+   - Alternar entre workspaces onde o mesmo usuário tenha papéis diferentes.
+   - Confirmar atualização imediata das ações visíveis (sem affordance administrativa indevida).
 
 ## Conclusão
-`status: gaps_found`
+`status: human_needed`
 
-A fase tem base backend sólida e testes verdes, mas ainda não atende completamente o objetivo de uso real no app para sessão persistente móvel e colaboração por convites/papéis na experiência diária.
+Os gaps de implementação de **WORK-03** e **WORK-04** permanecem fechados no código e em testes automatizados. Para **AUTH-03**, a validação manual em runtime real falhou no cold start, foi seguida por um novo ciclo de correção no plano `01-08`, e agora exige revalidação humana em dispositivo. O logout persistente segue passando; o foco restante é confirmar que o cold start autenticado permanece estável após a nova proteção de bootstrap e, separadamente, validar `WORK-04` em uso real com papéis distintos.
