@@ -1,5 +1,5 @@
 import { login, LoginPayload, register, RegisterPayload } from '@/src/api/auth-api';
-import { configureHttpClient } from '@/src/api/http-client';
+import { configureHttpClient, resetUnauthorizedHandling } from '@/src/api/http-client';
 import { clearSession, loadSession, PersistedSession, saveSession } from '@/src/session/session-storage';
 import { useRouter } from 'expo-router';
 import {
@@ -34,72 +34,120 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [hasHydratedSession, setHasHydratedSession] = useState(false);
   const [isHttpClientReady, setIsHttpClientReady] = useState(false);
   const isClearingSessionRef = useRef(false);
+  const sessionRef = useRef<PersistedSession | null>(null);
+  const hasHydratedSessionRef = useRef(false);
+  const isHttpClientReadyRef = useRef(false);
+  const isAuthReadyRef = useRef(false);
+  const logoutRef = useRef<() => Promise<void>>(async () => {});
   const isHydrating = !hasHydratedSession;
   const isBootstrapping = !hasHydratedSession || !isHttpClientReady;
   const isAuthReady = hasHydratedSession && isHttpClientReady;
 
+  const syncAuthOperationalState = useCallback(
+    (
+      nextState: Partial<{
+        session: PersistedSession | null;
+        hasHydratedSession: boolean;
+        isHttpClientReady: boolean;
+      }>,
+    ) => {
+      const previousToken = sessionRef.current?.accessToken ?? null;
+
+      if ('session' in nextState) {
+        sessionRef.current = nextState.session ?? null;
+        setSession(nextState.session ?? null);
+      }
+
+      if ('hasHydratedSession' in nextState) {
+        hasHydratedSessionRef.current = Boolean(nextState.hasHydratedSession);
+        setHasHydratedSession(Boolean(nextState.hasHydratedSession));
+      }
+
+      if ('isHttpClientReady' in nextState) {
+        isHttpClientReadyRef.current = Boolean(nextState.isHttpClientReady);
+        setIsHttpClientReady(Boolean(nextState.isHttpClientReady));
+      }
+
+      isAuthReadyRef.current = hasHydratedSessionRef.current && isHttpClientReadyRef.current;
+
+      const nextToken = sessionRef.current?.accessToken ?? null;
+      if (previousToken !== nextToken || !isAuthReadyRef.current) {
+        resetUnauthorizedHandling();
+      }
+    },
+    [],
+  );
+
   const persistAuthenticatedSession = useCallback(async (nextSession: PersistedSession) => {
-    setSession(nextSession);
+    syncAuthOperationalState({
+      session: nextSession,
+      hasHydratedSession: true,
+      isHttpClientReady: true,
+    });
     await saveSession(nextSession);
-  }, []);
+  }, [syncAuthOperationalState]);
 
   const logout = useCallback(async () => {
     if (isClearingSessionRef.current) return;
     isClearingSessionRef.current = true;
-    setSession(null);
+    syncAuthOperationalState({
+      session: null,
+      hasHydratedSession: true,
+      isHttpClientReady: true,
+    });
     try {
       await clearSession();
       router.replace('/(auth)/login');
     } finally {
       isClearingSessionRef.current = false;
     }
-  }, [router]);
+  }, [router, syncAuthOperationalState]);
+
+  logoutRef.current = logout;
+
+  useEffect(() => {
+    configureHttpClient({
+      getAccessToken: () => (isAuthReadyRef.current ? sessionRef.current?.accessToken ?? null : null),
+      onUnauthorized: () => {
+        if (!isAuthReadyRef.current) return;
+        void logoutRef.current();
+      },
+      isAuthBootstrapComplete: () => isAuthReadyRef.current,
+    });
+  }, []);
 
   useEffect(() => {
     void (async () => {
       try {
         const storedSession = await loadSession();
         if (storedSession?.accessToken) {
-          setSession(storedSession);
+          syncAuthOperationalState({ session: storedSession });
         } else {
+          syncAuthOperationalState({ session: null });
           await clearSession();
         }
       } catch {
-        setSession(null);
+        syncAuthOperationalState({ session: null });
         await clearSession();
       } finally {
-        setHasHydratedSession(true);
+        syncAuthOperationalState({
+          hasHydratedSession: true,
+          isHttpClientReady: true,
+        });
       }
     })();
-  }, []);
-
-  useEffect(() => {
-    configureHttpClient({
-      getAccessToken: () => (isHydrating ? null : session?.accessToken ?? null),
-      onUnauthorized: () => {
-        if (isHydrating) return;
-        void logout();
-      },
-    });
-
-    if (!hasHydratedSession) {
-      if (isHttpClientReady) {
-        setIsHttpClientReady(false);
-      }
-      return;
-    }
-
-    if (!isHttpClientReady) {
-      setIsHttpClientReady(true);
-    }
-  }, [hasHydratedSession, isHydrating, isHttpClientReady, logout, session?.accessToken]);
+  }, [syncAuthOperationalState]);
 
   const signIn = useCallback(
     async (payload: LoginPayload) => {
       const result = await login(payload);
       if (result.requiresEmailConfirmation || !result.accessToken) {
         await clearSession();
-        setSession(null);
+        syncAuthOperationalState({
+          session: null,
+          hasHydratedSession: true,
+          isHttpClientReady: true,
+        });
       } else {
         await persistAuthenticatedSession({
           accessToken: result.accessToken,
@@ -115,7 +163,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         email: result.user.email ?? payload.email,
       };
     },
-    [persistAuthenticatedSession],
+    [persistAuthenticatedSession, syncAuthOperationalState],
   );
 
   const signUp = useCallback(
@@ -123,7 +171,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const result = await register(payload);
       if (result.requiresEmailConfirmation || !result.accessToken) {
         await clearSession();
-        setSession(null);
+        syncAuthOperationalState({
+          session: null,
+          hasHydratedSession: true,
+          isHttpClientReady: true,
+        });
       } else {
         await persistAuthenticatedSession({
           accessToken: result.accessToken,
@@ -139,7 +191,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         email: result.user.email ?? payload.email,
       };
     },
-    [persistAuthenticatedSession],
+    [persistAuthenticatedSession, syncAuthOperationalState],
   );
 
   const value = useMemo<SessionContextValue>(

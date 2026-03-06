@@ -2,6 +2,7 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/a
 
 type AccessTokenResolver = () => string | null;
 type UnauthorizedHandler = () => void;
+type AuthBootstrapResolver = () => boolean;
 
 type HttpErrorBody = {
   message?: string | string[];
@@ -22,19 +23,26 @@ export class HttpRequestError extends Error {
 
 let resolveAccessToken: AccessTokenResolver = () => null;
 let handleUnauthorized: UnauthorizedHandler = () => {};
+let isAuthBootstrapComplete: AuthBootstrapResolver = () => false;
 let unauthorizedHandled = false;
 
 export function configureHttpClient(config: {
   getAccessToken: AccessTokenResolver;
   onUnauthorized: UnauthorizedHandler;
+  isAuthBootstrapComplete: AuthBootstrapResolver;
 }) {
   resolveAccessToken = config.getAccessToken;
   handleUnauthorized = config.onUnauthorized;
+  isAuthBootstrapComplete = config.isAuthBootstrapComplete;
 
   const token = resolveAccessToken();
   if (token) {
     unauthorizedHandled = false;
   }
+}
+
+export function resetUnauthorizedHandling() {
+  unauthorizedHandled = false;
 }
 
 export async function httpRequest<TResponse>(
@@ -63,7 +71,9 @@ export async function httpRequest<TResponse>(
   const body = raw ? (JSON.parse(raw) as TResponse | HttpErrorBody) : null;
 
   if (response.status === 401) {
-    if (!unauthorizedHandled) {
+    if (!isAuthBootstrapComplete()) {
+      unauthorizedHandled = false;
+    } else if (!unauthorizedHandled) {
       unauthorizedHandled = true;
       handleUnauthorized();
     }
