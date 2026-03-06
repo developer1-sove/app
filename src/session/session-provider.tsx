@@ -16,7 +16,10 @@ import {
 interface SessionContextValue {
   session: PersistedSession | null;
   isHydrating: boolean;
+  hasHydratedSession: boolean;
+  isHttpClientReady: boolean;
   isBootstrapping: boolean;
+  isAuthReady: boolean;
   isAuthenticated: boolean;
   signIn: (payload: LoginPayload) => Promise<{ requiresEmailConfirmation: boolean; email: string }>;
   signUp: (payload: RegisterPayload) => Promise<{ requiresEmailConfirmation: boolean; email: string }>;
@@ -28,8 +31,12 @@ const SessionContext = createContext<SessionContextValue | undefined>(undefined)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [session, setSession] = useState<PersistedSession | null>(null);
-  const [isHydrating, setIsHydrating] = useState(true);
+  const [hasHydratedSession, setHasHydratedSession] = useState(false);
+  const [isHttpClientReady, setIsHttpClientReady] = useState(false);
   const isClearingSessionRef = useRef(false);
+  const isHydrating = !hasHydratedSession;
+  const isBootstrapping = !hasHydratedSession || !isHttpClientReady;
+  const isAuthReady = hasHydratedSession && isHttpClientReady;
 
   const persistAuthenticatedSession = useCallback(async (nextSession: PersistedSession) => {
     setSession(nextSession);
@@ -61,7 +68,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setSession(null);
         await clearSession();
       } finally {
-        setIsHydrating(false);
+        setHasHydratedSession(true);
       }
     })();
   }, []);
@@ -74,7 +81,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         void logout();
       },
     });
-  }, [isHydrating, logout, session?.accessToken]);
+
+    if (!hasHydratedSession) {
+      if (isHttpClientReady) {
+        setIsHttpClientReady(false);
+      }
+      return;
+    }
+
+    if (!isHttpClientReady) {
+      setIsHttpClientReady(true);
+    }
+  }, [hasHydratedSession, isHydrating, isHttpClientReady, logout, session?.accessToken]);
 
   const signIn = useCallback(
     async (payload: LoginPayload) => {
@@ -128,13 +146,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       isHydrating,
-      isBootstrapping: isHydrating,
+      hasHydratedSession,
+      isHttpClientReady,
+      isBootstrapping,
+      isAuthReady,
       isAuthenticated: Boolean(session?.accessToken),
       signIn,
       signUp,
       logout,
     }),
-    [isHydrating, logout, session, signIn, signUp],
+    [
+      hasHydratedSession,
+      isAuthReady,
+      isBootstrapping,
+      isHttpClientReady,
+      isHydrating,
+      logout,
+      session,
+      signIn,
+      signUp,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

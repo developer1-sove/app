@@ -8,9 +8,9 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SessionProvider, useSession } from '@/src/session/session-provider';
 
 function AppNavigationGate() {
-  const { isHydrating } = useSession();
+  const { isBootstrapping } = useSession();
 
-  if (isHydrating) {
+  if (isBootstrapping) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" />
