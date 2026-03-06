@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready
-stopped_at: Completed 01-07-PLAN.md
-last_updated: "2026-03-05T09:56:55.531Z"
-last_activity: 2026-03-05 - Execução concluída do plano 01-07 (permissões visíveis por papel e fallback coerente de 403).
+status: verifying
+stopped_at: Completed 01-08-PLAN.md
+last_updated: "2026-03-06T18:48:00.509Z"
+last_activity: 2026-03-06 - Execução concluída do plano 01-08 (bootstrap autenticado determinístico e carga protegida de workspace adiada até auth pronta).
 progress:
   total_phases: 7
   completed_phases: 1
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 8
+  completed_plans: 8
   percent: 100
 ---
 
@@ -26,27 +26,27 @@ See: .planning/PROJECT.md (updated 2026-03-05)
 ## Current Position
 
 Phase: 1 of 7 (Acesso e Workspaces)
-Plan: 7 of 7 in current phase
-Status: Complete
-Last activity: 2026-03-05 - Execução concluída do plano 01-07 (permissões visíveis por papel e fallback coerente de 403).
+Plan: 8 of 8 in current phase
+Status: Ready for verification
+Last activity: 2026-03-06 - Execução concluída do plano 01-08 (bootstrap autenticado determinístico e carga protegida de workspace adiada até auth pronta).
 
 Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 5 min
-- Total execution time: 0.47 hours
+- Total plans completed: 8
+- Average duration: 6 min
+- Total execution time: 0.83 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01 | 7 | 30 min | 4 min |
+| 01 | 8 | 50 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 7m, 8m, 4m, 5m, 2m
+- Last 5 plans: 8m, 7m, 8m, 4m, 5m
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -57,6 +57,7 @@ Progress: [██████████] 100%
 | Phase 01-acesso-e-workspaces P05 | 230 | 3 tasks | 8 files |
 | Phase 01-acesso-e-workspaces P06 | 283 | 3 tasks | 8 files |
 | Phase 01-acesso-e-workspaces P07 | 145 | 3 tasks | 7 files |
+| Phase 01-acesso-e-workspaces P08 | 3 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,12 @@ Recent decisions affecting current work:
 - [Phase 01-acesso-e-workspaces]: Fonte unica de permissoes no app via workspaceAbilities derivadas de role.
 - [Phase 01-acesso-e-workspaces]: Troca de workspace revalida memberships imediatamente para evitar affordances stale.
 - [Phase 01-acesso-e-workspaces]: 403 de workspace recebeu code estavel para fallback deterministico na UI.
+- [Phase 01-acesso-e-workspaces]: Sessao restaurada so libera arvore protegida apos bootstrap autenticado e client HTTP pronto.
+- [Phase 01-acesso-e-workspaces]: `401` durante bootstrap nao dispara logout automatico.
+- [Phase 01-acesso-e-workspaces]: WorkspaceProvider aguarda `isAuthReady` antes da primeira carga protegida.
+- [Phase 01-acesso-e-workspaces]: Bootstrap autenticado agora exige storage hidratado, client HTTP sincronizado e liberacao tardia da arvore autenticada.
+- [Phase 01-acesso-e-workspaces]: O http-client so reage a 401 depois que o bootstrap de auth termina.
+- [Phase 01-acesso-e-workspaces]: Carga inicial de workspaces foi condicionada a isAuthReady para evitar refresh prematuro no cold start.
 
 ### Pending Todos
 
@@ -98,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-05T09:56:39.343Z
-Stopped at: Completed 01-07-PLAN.md
+Last session: 2026-03-06T18:48:00.507Z
+Stopped at: Completed 01-08-PLAN.md
 Resume file: None
