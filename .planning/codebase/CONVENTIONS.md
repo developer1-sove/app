@@ -1,131 +1,131 @@
-# Coding Conventions
+# Convenções de Código
 
-**Analysis Date:** 2026-03-04
+**Data da Análise:** 2026-03-04
 
-## Naming Patterns
+## Padrões de Nomenclatura
 
-**Files:**
-- Frontend uses lowercase/kebab-case in feature files and components: `app/modal.tsx`, `components/themed-text.tsx`, `hooks/use-theme-color.ts`.
-- Expo Router structural files use framework names literally: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`.
-- Backend modules use NestJS suffix pattern with kebab-case file names: `backend/src/auth/auth.controller.ts`, `backend/src/auth/auth.service.ts`, `backend/src/auth/auth.module.ts`.
-- DTOs consistently follow `*.dto.ts` naming under per-module `dto/` folders: `backend/src/patients/dto/create-patient.dto.ts`.
-- Interfaces/enums are suffixed and kebab-cased at file level: `backend/src/common/auth/supabase-user.interface.ts`, `backend/src/common/enums/role.enum.ts`.
-- Tests currently use e2e suffix pattern: `backend/test/app.e2e-spec.ts`.
+**Arquivos:**
+- O frontend usa lowercase/kebab-case em arquivos de feature e componentes: `app/modal.tsx`, `components/themed-text.tsx`, `hooks/use-theme-color.ts`.
+- Arquivos estruturais do Expo Router usam os nomes do framework literalmente: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`.
+- Módulos de backend usam o padrão de sufixo do NestJS com nomes de arquivo em kebab-case: `backend/src/auth/auth.controller.ts`, `backend/src/auth/auth.service.ts`, `backend/src/auth/auth.module.ts`.
+- DTOs seguem consistentemente a nomenclatura `*.dto.ts` sob pastas `dto/` por módulo: `backend/src/patients/dto/create-patient.dto.ts`.
+- Interfaces/enums usam sufixo e kebab-case no nível de arquivo: `backend/src/common/auth/supabase-user.interface.ts`, `backend/src/common/enums/role.enum.ts`.
+- Testes atualmente usam padrão de sufixo e2e: `backend/test/app.e2e-spec.ts`.
 
-**Functions:**
-- Functions/methods are camelCase (`createSignedReadUrl`, `listByWorkspace`, `validateEnv`).
-- Async service methods omit `Async` suffix (`register`, `login`, `create`, `listByPatient`).
-- Controller handlers are short verb-oriented names (`list`, `create`, `login`, `register`, `check`).
-- React components use PascalCase function names even when file name is kebab-case (`ThemedText` in `components/themed-text.tsx`).
+**Funções:**
+- Funções/métodos são camelCase (`createSignedReadUrl`, `listByWorkspace`, `validateEnv`).
+- Métodos assíncronos de serviço omitem sufixo `Async` (`register`, `login`, `create`, `listByPatient`).
+- Handlers de controller têm nomes curtos orientados a verbos (`list`, `create`, `login`, `register`, `check`).
+- Componentes React usam nomes de função em PascalCase mesmo quando o nome do arquivo é kebab-case (`ThemedText` em `components/themed-text.tsx`).
 
-**Variables:**
-- Local variables use camelCase (`moduleFixture`, `targetBucket`, `colorScheme`, `scrollOffset`).
-- Constants use UPPER_SNAKE_CASE for module-level values (`HEADER_HEIGHT` in `components/parallax-scroll-view.tsx`).
-- Fallback/default values are typically captured in explicit locals (`const expires = ...`, `const targetBucket = ...`).
+**Variáveis:**
+- Variáveis locais usam camelCase (`moduleFixture`, `targetBucket`, `colorScheme`, `scrollOffset`).
+- Constantes usam UPPER_SNAKE_CASE para valores em nível de módulo (`HEADER_HEIGHT` em `components/parallax-scroll-view.tsx`).
+- Valores de fallback/padrão geralmente são capturados em variáveis locais explícitas (`const expires = ...`, `const targetBucket = ...`).
 
-**Types:**
-- Classes and type aliases use PascalCase (`CreateWorkspaceDto`, `SupabaseJwtUser`, `ThemedTextProps`).
-- Interfaces/types avoid `I` prefixes (`SupabaseJwtUser`, not `ISupabaseJwtUser`).
-- Prisma and domain enums are PascalCase type names with UPPER_SNAKE_CASE values in schema (`WorkspaceRole.ADMIN`, `CaseStatus.IN_PROGRESS` in `backend/prisma/schema.prisma`).
+**Tipos:**
+- Classes e type aliases usam PascalCase (`CreateWorkspaceDto`, `SupabaseJwtUser`, `ThemedTextProps`).
+- Interfaces/tipos evitam prefixos `I` (`SupabaseJwtUser`, não `ISupabaseJwtUser`).
+- Enums de Prisma e domínio usam nomes de tipo em PascalCase com valores UPPER_SNAKE_CASE no schema (`WorkspaceRole.ADMIN`, `CaseStatus.IN_PROGRESS` em `backend/prisma/schema.prisma`).
 
-## Code Style
+## Estilo de Código
 
-**Formatting:**
-- Backend formatting is Prettier-driven via `backend/package.json` (`npm run format`) and ESLint Prettier plugin (`backend/eslint.config.mjs`).
-- Frontend formatting is driven by Expo ESLint stack in `eslint.config.js`.
-- Semicolons and single quotes are used consistently across TS/TSX files (`backend/src/main.ts`, `components/themed-view.tsx`).
-- Trailing commas and multiline object/array formatting follow Prettier defaults (seen in `backend/src/main.ts`, `app/(tabs)/explore.tsx`).
-- Indentation is 2 spaces in source files.
+**Formatação:**
+- A formatação do backend é orientada por Prettier via `backend/package.json` (`npm run format`) e plugin Prettier do ESLint (`backend/eslint.config.mjs`).
+- A formatação do frontend é orientada pela stack de ESLint do Expo em `eslint.config.js`.
+- Ponto e vírgula e aspas simples são usados consistentemente em arquivos TS/TSX (`backend/src/main.ts`, `components/themed-view.tsx`).
+- Vírgulas finais e formatação multilinha de objetos/arrays seguem os padrões default do Prettier (vistos em `backend/src/main.ts`, `app/(tabs)/explore.tsx`).
+- A indentação é de 2 espaços nos arquivos fonte.
 
 **Linting:**
-- Frontend lint config: `eslint.config.js` with `eslint-config-expo/flat` and `dist/*` ignored.
-- Backend lint config: `backend/eslint.config.mjs` using `@eslint/js`, `typescript-eslint` recommended type-checked rules, and `eslint-plugin-prettier/recommended`.
-- Backend rule customizations:
-- `@typescript-eslint/no-explicit-any` disabled.
-- `@typescript-eslint/no-floating-promises` set to `warn`.
-- `@typescript-eslint/no-unsafe-argument` set to `warn`.
-- `prettier/prettier` enforced as `error` with `endOfLine: auto`.
+- Config de lint do frontend: `eslint.config.js` com `eslint-config-expo/flat` e `dist/*` ignorado.
+- Config de lint do backend: `backend/eslint.config.mjs` usando `@eslint/js`, regras recomendadas com type-check do `typescript-eslint` e `eslint-plugin-prettier/recommended`.
+- Customizações de regra do backend:
+- `@typescript-eslint/no-explicit-any` desativada.
+- `@typescript-eslint/no-floating-promises` definida como `warn`.
+- `@typescript-eslint/no-unsafe-argument` definida como `warn`.
+- `prettier/prettier` aplicada como `error` com `endOfLine: auto`.
 
-## Import Organization
+## Organização de Imports
 
-**Order:**
-1. Framework/external imports first (`@nestjs/common`, `@supabase/supabase-js`, `react-native`).
-2. Internal project modules next (`../prisma/prisma.service`, `@/hooks/use-color-scheme`).
-3. Type-only imports are used where practical (`import type { SupabaseJwtUser } from '../common/auth/supabase-user.interface';`).
+**Ordem:**
+1. Imports de framework/externos primeiro (`@nestjs/common`, `@supabase/supabase-js`, `react-native`).
+2. Módulos internos do projeto em seguida (`../prisma/prisma.service`, `@/hooks/use-color-scheme`).
+3. Imports somente de tipo são usados quando prático (`import type { SupabaseJwtUser } from '../common/auth/supabase-user.interface';`).
 
-**Grouping:**
-- Most files separate external and internal imports with one blank line (`backend/src/workspaces/workspaces.controller.ts`, `components/themed-text.tsx`).
-- Imports are generally stable and readable, not strictly alphabetized everywhere.
+**Agrupamento:**
+- A maioria dos arquivos separa imports externos e internos com uma linha em branco (`backend/src/workspaces/workspaces.controller.ts`, `components/themed-text.tsx`).
+- Os imports são geralmente estáveis e legíveis, sem ordenação alfabética estrita em todo lugar.
 
 **Path Aliases:**
-- Frontend alias `@/*` maps to project root in `tsconfig.json` and is used broadly (`@/components/themed-text`, `@/constants/theme`).
-- Backend uses relative imports rather than path aliases (`../common/auth/supabase-auth.guard`).
+- O alias de frontend `@/*` mapeia para a raiz do projeto em `tsconfig.json` e é usado amplamente (`@/components/themed-text`, `@/constants/theme`).
+- O backend usa imports relativos em vez de path aliases (`../common/auth/supabase-auth.guard`).
 
-## Error Handling
+## Tratamento de Erros
 
-**Patterns:**
-- Backend services/guards throw NestJS HTTP exceptions for request-facing failures:
-- `UnauthorizedException` in `backend/src/auth/auth.service.ts` and `backend/src/common/auth/supabase-auth.guard.ts`.
-- `BadRequestException` in `backend/src/storage/storage.service.ts`.
-- Config bootstrap validation throws plain `Error` in `backend/src/config/env.validation.ts`.
-- Happy path favors early guard checks and immediate throw (`if (error || !data) { throw ... }`).
+**Padrões:**
+- Serviços/guards do backend lançam exceções HTTP do NestJS para falhas visíveis em requisição:
+- `UnauthorizedException` em `backend/src/auth/auth.service.ts` e `backend/src/common/auth/supabase-auth.guard.ts`.
+- `BadRequestException` em `backend/src/storage/storage.service.ts`.
+- A validação de bootstrap de configuração lança `Error` simples em `backend/src/config/env.validation.ts`.
+- O fluxo de sucesso favorece verificações de guarda antecipadas e lançamento imediato (`if (error || !data) { throw ... }`).
 
-**Error Types:**
-- Authentication/token validation failures map to `UnauthorizedException`.
-- Storage API failures map to `BadRequestException`.
-- Environment misconfiguration fails fast during startup with aggregated validation messages.
+**Tipos de Erro:**
+- Falhas de autenticação/validação de token mapeiam para `UnauthorizedException`.
+- Falhas da API de storage mapeiam para `BadRequestException`.
+- Má configuração de ambiente falha rapidamente na inicialização com mensagens de validação agregadas.
 
 **Logging:**
-- No centralized logger (`Logger`, `pino`, `winston`) is currently used in source paths.
-- `console.*` usage in application/backend source is effectively absent in scanned files.
-- Exception messages are the primary observable diagnostic channel today.
+- Nenhum logger centralizado (`Logger`, `pino`, `winston`) é usado atualmente nos caminhos de código-fonte.
+- Uso de `console.*` no código-fonte da aplicação/backend é efetivamente ausente nos arquivos analisados.
+- Mensagens de exceção são hoje o principal canal observável de diagnóstico.
 
-## Comments
+## Comentários
 
-**When to Comment:**
-- Minimal comment density in backend; code is mostly self-descriptive through NestJS/Prisma patterns.
-- Frontend starter/template files include explanatory comments where platform behavior is non-obvious (for example in `components/external-link.tsx`, `components/ui/icon-symbol.tsx`).
+**Quando Comentar:**
+- Densidade mínima de comentários no backend; o código é majoritariamente autoexplicativo por meio dos padrões NestJS/Prisma.
+- Arquivos de template/iniciais do frontend incluem comentários explicativos onde o comportamento da plataforma não é óbvio (por exemplo em `components/external-link.tsx`, `components/ui/icon-symbol.tsx`).
 
 **JSDoc/TSDoc:**
-- Not a required convention in the current codebase.
-- TypeScript types and DTO decorators are relied on more than docblocks.
+- Não é uma convenção obrigatória no codebase atual.
+- Tipos TypeScript e decorators de DTO são mais utilizados do que docblocks.
 
-**TODO Comments:**
-- No active TODO/FIXME comment convention observed in scanned files.
+**Comentários TODO:**
+- Nenhuma convenção ativa de comentários TODO/FIXME foi observada nos arquivos analisados.
 
-## Function Design
+## Design de Funções
 
-**Size:**
-- Controller methods are intentionally thin, delegating to services (`backend/src/auth/auth.controller.ts`, `backend/src/patients/patients.controller.ts`).
-- Service methods are moderate length with direct Prisma/Supabase operations (`backend/src/auth/auth.service.ts`, `backend/src/storage/storage.service.ts`).
+**Tamanho:**
+- Métodos de controller são intencionalmente enxutos, delegando para services (`backend/src/auth/auth.controller.ts`, `backend/src/patients/patients.controller.ts`).
+- Métodos de service têm tamanho moderado com operações diretas de Prisma/Supabase (`backend/src/auth/auth.service.ts`, `backend/src/storage/storage.service.ts`).
 
-**Parameters:**
-- Backend handlers prefer explicit parameter decorators (`@Body() dto`, `@Query('workspaceId') workspaceId`).
-- DTO classes are used to bundle/validate request fields in write endpoints.
-- Optional arguments are used for fallback behavior (`email?: string`, `bucket?: string`).
+**Parâmetros:**
+- Handlers de backend preferem decorators explícitos de parâmetro (`@Body() dto`, `@Query('workspaceId') workspaceId`).
+- Classes DTO são usadas para agrupar/validar campos de requisição em endpoints de escrita.
+- Argumentos opcionais são usados para comportamento de fallback (`email?: string`, `bucket?: string`).
 
-**Return Values:**
-- Services return plain objects or Prisma entities directly, without dedicated response mapper layer.
-- Guard and validation functions return booleans/data or throw exceptions; no `Result<T, E>` pattern observed.
+**Valores de Retorno:**
+- Services retornam objetos simples ou entidades Prisma diretamente, sem camada dedicada de mapeamento de resposta.
+- Funções de guard e validação retornam booleanos/dados ou lançam exceções; nenhum padrão `Result<T, E>` foi observado.
 
-## Module Design
+## Design de Módulos
 
 **Exports:**
-- Backend uses class exports per NestJS file convention (`export class AuthService {}`).
-- Frontend component exports are mixed:
-- Named exports in utility components (`export function ThemedText`, `export function Collapsible`).
-- Default exports for route screens/layout wrappers (`app/_layout.tsx`, `app/(tabs)/index.tsx`, `components/parallax-scroll-view.tsx`).
+- O backend usa exports de classe por convenção de arquivo do NestJS (`export class AuthService {}`).
+- Exports de componentes no frontend são mistos:
+- Named exports em componentes utilitários (`export function ThemedText`, `export function Collapsible`).
+- Default exports para telas de rota/wrappers de layout (`app/_layout.tsx`, `app/(tabs)/index.tsx`, `components/parallax-scroll-view.tsx`).
 
 **Barrel Files:**
-- No `index.ts` barrel export strategy is used across frontend/backend module folders.
-- Modules are imported via explicit file paths.
+- Nenhuma estratégia de export barrel com `index.ts` é usada nas pastas de módulo de frontend/backend.
+- Módulos são importados via caminhos de arquivo explícitos.
 
-## Cross-Cutting Pattern Summary
+## Resumo de Padrões Transversais
 
-- Codebase favors framework conventions over custom architecture rules: Expo Router patterns in `app/` and NestJS module/controller/service separation in `backend/src/*`.
-- Validation-first request handling is centralized through `ValidationPipe` in `backend/src/main.ts` and DTO decorators in `backend/src/**/dto/*.ts`.
-- Error handling is explicit and exception-based, with low abstraction and low ceremony.
-- Naming and type usage are consistent enough to support predictable extension of existing modules.
+- O codebase favorece convenções de framework em vez de regras de arquitetura customizadas: padrões Expo Router em `app/` e separação NestJS de module/controller/service em `backend/src/*`.
+- O tratamento de requisições com foco em validação é centralizado por `ValidationPipe` em `backend/src/main.ts` e decorators de DTO em `backend/src/**/dto/*.ts`.
+- O tratamento de erro é explícito e baseado em exceções, com baixa abstração e baixa cerimônia.
+- A nomenclatura e o uso de tipos são suficientemente consistentes para sustentar extensão previsível dos módulos existentes.
 
-*Convention analysis: 2026-03-04*
-*Update when patterns change*
+*Análise de convenções: 2026-03-04*
+*Atualizar quando os padrões mudarem*

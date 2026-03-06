@@ -1,20 +1,20 @@
-# Testing Patterns
+# Padrões de Teste
 
-**Analysis Date:** 2026-03-04
+**Data da Análise:** 2026-03-04
 
-## Test Framework
+## Framework de Teste
 
 **Runner:**
-- Jest is the only configured test runner in this repository (`backend/package.json`).
-- Backend unit-test config is embedded in `backend/package.json` (`jest` key, `testRegex: .*\.spec\.ts$`, `rootDir: src`).
-- Backend e2e config is in `backend/test/jest-e2e.json` (`testRegex: .e2e-spec.ts$`, `testEnvironment: node`).
-- No frontend test runner configuration (no Vitest/Jest config in root app code) was found.
+- Jest é o único runner de testes configurado neste repositório (`backend/package.json`).
+- A configuração de testes unitários do backend está embutida em `backend/package.json` (chave `jest`, `testRegex: .*\.spec\.ts$`, `rootDir: src`).
+- A configuração e2e do backend está em `backend/test/jest-e2e.json` (`testRegex: .e2e-spec.ts$`, `testEnvironment: node`).
+- Nenhuma configuração de runner de testes de frontend (nenhuma config Vitest/Jest no código da app raiz) foi encontrada.
 
-**Assertion Library:**
-- Jest built-in `expect` is used for assertions.
-- `supertest` is used for HTTP-level expectations in e2e (`backend/test/app.e2e-spec.ts`).
+**Biblioteca de Asserção:**
+- `expect` embutido do Jest é usado para asserções.
+- `supertest` é usado para expectativas em nível HTTP em e2e (`backend/test/app.e2e-spec.ts`).
 
-**Run Commands:**
+**Comandos de Execução:**
 ```bash
 npm --prefix backend run test           # Run backend Jest tests
 npm --prefix backend run test:watch     # Watch mode
@@ -22,18 +22,18 @@ npm --prefix backend run test:cov       # Coverage report
 npm --prefix backend run test:e2e       # E2E suite via backend/test/jest-e2e.json
 ```
 
-## Test File Organization
+## Organização dos Arquivos de Teste
 
-**Location:**
-- E2E tests are currently under `backend/test/`.
-- No `*.spec.ts` or `*.test.ts` files currently exist inside `backend/src/`.
-- No tests were found in `app/`, `components/`, or `hooks/`.
+**Localização:**
+- Testes E2E estão atualmente em `backend/test/`.
+- Nenhum arquivo `*.spec.ts` ou `*.test.ts` existe atualmente dentro de `backend/src/`.
+- Nenhum teste foi encontrado em `app/`, `components/` ou `hooks/`.
 
-**Naming:**
-- Existing e2e file follows `*.e2e-spec.ts`: `backend/test/app.e2e-spec.ts`.
-- Unit/integration naming conventions are configured but not currently exercised by actual files.
+**Nomenclatura:**
+- O arquivo e2e existente segue `*.e2e-spec.ts`: `backend/test/app.e2e-spec.ts`.
+- Convenções de nomenclatura de unit/integration estão configuradas, mas ainda não exercitadas por arquivos reais.
 
-**Structure:**
+**Estrutura:**
 ```text
 backend/
   src/
@@ -48,9 +48,9 @@ backend/
     jest-e2e.json
 ```
 
-## Test Structure
+## Estrutura de Testes
 
-**Suite Organization:**
+**Organização de Suíte:**
 ```typescript
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -68,87 +68,87 @@ describe('AppController (e2e)', () => {
 ```
 Source: `backend/test/app.e2e-spec.ts`.
 
-**Patterns:**
-- Current e2e style initializes a full Nest application in `beforeEach`.
-- Assertions are chain-style `supertest` expectations.
-- `afterEach`/`afterAll` teardown hooks are not currently used in the existing test file.
+**Padrões:**
+- O estilo e2e atual inicializa uma aplicação Nest completa em `beforeEach`.
+- As asserções são expectativas `supertest` em estilo de encadeamento.
+- Hooks de teardown `afterEach`/`afterAll` não são usados atualmente no arquivo de teste existente.
 
 ## Mocking
 
 **Framework:**
-- Jest mocking APIs are available by framework choice, but not used in the current test suite.
-- No `jest.mock`, spies, or manual module mocks were found.
+- APIs de mocking do Jest estão disponíveis pela escolha do framework, mas não são usadas na suíte de testes atual.
+- Nenhum `jest.mock`, spies ou mocks manuais de módulo foram encontrados.
 
-**Patterns:**
-- No established mock/fake factory pattern exists yet.
-- Current e2e test uses real module wiring (`AppModule`) rather than replacing dependencies.
+**Padrões:**
+- Ainda não existe um padrão estabelecido de factory de mock/fake.
+- O teste e2e atual usa wiring real de módulo (`AppModule`) em vez de substituir dependências.
 
-**What to Mock (inferred next-step pattern from architecture):**
-- External service boundaries in backend services:
-- Supabase auth/storage client calls in `backend/src/auth/auth.service.ts` and `backend/src/storage/storage.service.ts`.
-- Prisma client calls in service unit tests (`backend/src/*/*.service.ts`).
+**O que Mockar (padrão inferido de próximo passo a partir da arquitetura):**
+- Limites de serviços externos em services de backend:
+- Chamadas do cliente Supabase auth/storage em `backend/src/auth/auth.service.ts` e `backend/src/storage/storage.service.ts`.
+- Chamadas do cliente Prisma em testes unitários de service (`backend/src/*/*.service.ts`).
 
-**What NOT to Mock (inferred):**
-- Pure DTO validation contracts (`backend/src/**/dto/*.ts`) can be tested directly with validation pipeline.
-- Lightweight pure UI helpers/hooks (for example `hooks/use-theme-color.ts`) can be tested without network mocks.
+**O que NÃO Mockar (inferido):**
+- Contratos puros de validação de DTO (`backend/src/**/dto/*.ts`) podem ser testados diretamente com pipeline de validação.
+- Helpers/hooks puros e leves de UI (por exemplo `hooks/use-theme-color.ts`) podem ser testados sem mocks de rede.
 
-## Fixtures and Factories
+## Fixtures e Factories
 
-**Current State:**
-- No shared fixture directory (for example `backend/test/fixtures/`) exists.
-- No factory helpers were found for domain objects like workspace/patient/case payloads.
+**Estado Atual:**
+- Não existe diretório compartilhado de fixtures (por exemplo `backend/test/fixtures/`).
+- Nenhum helper de factory foi encontrado para objetos de domínio como payloads de workspace/patient/case.
 
-**Observed Inline Data Style:**
-- Existing test keeps data inline and minimal (`backend/test/app.e2e-spec.ts`).
+**Estilo Observado de Dados Inline:**
+- O teste existente mantém os dados inline e mínimos (`backend/test/app.e2e-spec.ts`).
 
-## Coverage
+## Cobertura
 
-**Requirements:**
-- Coverage generation is configured (`npm --prefix backend run test:cov`).
-- No explicit minimum coverage thresholds (for example `coverageThreshold`) were found in `backend/package.json` or `backend/test/jest-e2e.json`.
-- No CI enforcement for coverage targets is visible in repository files scanned.
+**Requisitos:**
+- A geração de cobertura está configurada (`npm --prefix backend run test:cov`).
+- Nenhum limite mínimo explícito de cobertura (por exemplo `coverageThreshold`) foi encontrado em `backend/package.json` ou `backend/test/jest-e2e.json`.
+- Nenhuma imposição de CI para metas de cobertura está visível nos arquivos do repositório analisados.
 
-**Configuration:**
-- Backend Jest config sets `collectCoverageFrom: ["**/*.(t|j)s"]` and `coverageDirectory: ../coverage` in `backend/package.json`.
-- Effective coverage is currently expected to be low/empty for backend source modules because only one e2e test exists and there are no `src/**/*.spec.ts` tests.
+**Configuração:**
+- A config Jest do backend define `collectCoverageFrom: ["**/*.(t|j)s"]` e `coverageDirectory: ../coverage` em `backend/package.json`.
+- Espera-se que a cobertura efetiva esteja baixa/vazia para módulos-fonte do backend porque existe apenas um teste e2e e não há testes `src/**/*.spec.ts`.
 
-**View Coverage:**
+**Ver Cobertura:**
 ```bash
 npm --prefix backend run test:cov
 # Report output directory: backend/coverage (relative to backend config)
 ```
 
-## Test Types
+## Tipos de Teste
 
-**Unit Tests:**
-- Framework support exists (`testRegex: .*\.spec\.ts$`), but no unit test files are present.
-- No established unit-test style for services/controllers is yet in place.
+**Testes Unitários:**
+- O suporte de framework existe (`testRegex: .*\.spec\.ts$`), mas nenhum arquivo de teste unitário está presente.
+- Ainda não existe um estilo estabelecido de teste unitário para services/controllers.
 
-**Integration Tests:**
-- No dedicated integration test suite (for example DB-backed module tests) was found.
+**Testes de Integração:**
+- Nenhuma suíte dedicada de testes de integração (por exemplo testes de módulo com DB) foi encontrada.
 
-**E2E Tests:**
-- Present but minimal: one file (`backend/test/app.e2e-spec.ts`).
-- Uses full Nest application bootstrapping with `@nestjs/testing` and `supertest`.
-- Test currently targets `GET /`, while API runtime sets global prefix `api/v1` and implemented controller route is `GET /health` (see `backend/src/main.ts` and `backend/src/health/health.controller.ts`), indicating possible drift in test relevance.
+**Testes E2E:**
+- Presentes, mas mínimos: um arquivo (`backend/test/app.e2e-spec.ts`).
+- Usa bootstrapping completo da aplicação Nest com `@nestjs/testing` e `supertest`.
+- O teste atualmente mira `GET /`, enquanto o runtime da API define prefixo global `api/v1` e a rota implementada no controller é `GET /health` (veja `backend/src/main.ts` e `backend/src/health/health.controller.ts`), indicando possível desvio na relevância do teste.
 
-## Common Patterns
+## Padrões Comuns
 
-**Async Testing:**
-- Async initialization with `await` in `beforeEach` is the only observed async pattern (`backend/test/app.e2e-spec.ts`).
+**Teste Assíncrono:**
+- Inicialização assíncrona com `await` em `beforeEach` é o único padrão assíncrono observado (`backend/test/app.e2e-spec.ts`).
 
-**Error Testing:**
-- No explicit exception-path tests currently exist for auth/storage/workspace/patient/case flows.
+**Teste de Erro:**
+- Atualmente não existem testes explícitos de caminho de exceção para fluxos de auth/storage/workspace/patient/case.
 
-**Snapshot Testing:**
-- Snapshot tests are not used.
+**Teste de Snapshot:**
+- Testes de snapshot não são usados.
 
-## Current Testing Posture (Summary)
+## Postura Atual de Testes (Resumo)
 
-- Testing infrastructure is partially prepared in backend, but practical coverage is very limited.
-- Frontend currently has no automated test setup.
-- No mocking/factory conventions are established yet; these should be defined when first unit/integration suites are introduced.
-- Most business-critical behavior in `backend/src/auth`, `backend/src/workspaces`, `backend/src/patients`, `backend/src/cases`, and `backend/src/storage` is presently untested by automated suites.
+- A infraestrutura de testes está parcialmente preparada no backend, mas a cobertura prática é muito limitada.
+- O frontend atualmente não possui configuração de testes automatizados.
+- Ainda não há convenções estabelecidas de mocking/factory; elas devem ser definidas quando as primeiras suítes unit/integration forem introduzidas.
+- A maior parte do comportamento crítico de negócio em `backend/src/auth`, `backend/src/workspaces`, `backend/src/patients`, `backend/src/cases` e `backend/src/storage` está atualmente sem testes em suítes automatizadas.
 
-*Testing analysis: 2026-03-04*
-*Update when test patterns change*
+*Análise de testes: 2026-03-04*
+*Atualizar quando os padrões de teste mudarem*

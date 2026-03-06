@@ -1,162 +1,162 @@
-# Architecture
+# Arquitetura
 
-**Analysis Date:** 2026-03-04
+**Data da Análise:** 2026-03-04
 
-## Pattern Overview
+## Visão Geral do Padrão
 
-**Overall:** Monorepo with split frontend app shell and backend layered API, using Supabase as external auth/storage/database infrastructure.
+**Geral:** Monorepo com shell de app frontend separado e API backend em camadas, usando Supabase como infraestrutura externa de auth/storage/database.
 
-**Key Characteristics:**
-- Two runtime entry surfaces in one repository: Expo app (`app/`) and NestJS API (`backend/src/`).
-- Backend follows module-driven layered pattern: controller -> service -> Prisma/external client.
-- Authentication is token-based at API boundary, with JWT verification against Supabase JWKS.
-- Domain model is centralized in Prisma schema and consumed through `PrismaService`.
+**Características Principais:**
+- Duas superfícies de entrada em tempo de execução em um único repositório: app Expo (`app/`) e API NestJS (`backend/src/`).
+- O backend segue um padrão em camadas orientado por módulos: controller -> service -> Prisma/cliente externo.
+- A autenticação é baseada em token no limite da API, com verificação JWT contra Supabase JWKS.
+- O modelo de domínio é centralizado no schema Prisma e consumido via `PrismaService`.
 
-## Layers
+## Camadas
 
-**Frontend Presentation Layer:**
-- Purpose: Render mobile/web UI and route users through Expo Router screens.
-- Contains: Route screens, tab/stack layout, themed UI primitives.
-- Location examples: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`, `components/themed-text.tsx`.
-- Depends on: Expo Router/navigation, hooks/theme helpers, UI components.
-- Used by: Native/web runtime via `expo-router/entry` in `package.json`.
+**Camada de Apresentação Frontend:**
+- Objetivo: Renderizar UI mobile/web e rotear usuários pelas telas do Expo Router.
+- Contém: Telas de rota, layout tab/stack, primitivas de UI com tema.
+- Exemplos de localização: `app/_layout.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`, `components/themed-text.tsx`.
+- Depende de: Expo Router/navigation, hooks/helpers de tema, componentes de UI.
+- Usada por: Runtime nativo/web via `expo-router/entry` em `package.json`.
 
-**Frontend UI Foundation Layer:**
-- Purpose: Reusable rendering primitives and cross-platform behavior wrappers.
-- Contains: Themed wrappers, icon abstraction by platform, haptic tab button, parallax view.
-- Location examples: `components/themed-view.tsx`, `components/ui/icon-symbol.tsx`, `components/ui/icon-symbol.ios.tsx`, `hooks/use-theme-color.ts`.
-- Depends on: React Native, Expo packages (`expo-symbols`, `expo-haptics`, `react-native-reanimated`).
-- Used by: Route components under `app/`.
+**Camada de Fundação de UI Frontend:**
+- Objetivo: Primitivas de renderização reutilizáveis e wrappers de comportamento cross-platform.
+- Contém: Wrappers com tema, abstração de ícones por plataforma, botão de aba com haptic, view parallax.
+- Exemplos de localização: `components/themed-view.tsx`, `components/ui/icon-symbol.tsx`, `components/ui/icon-symbol.ios.tsx`, `hooks/use-theme-color.ts`.
+- Depende de: React Native, pacotes Expo (`expo-symbols`, `expo-haptics`, `react-native-reanimated`).
+- Usada por: Componentes de rota em `app/`.
 
-**API Transport Layer (Backend Controllers + Guards):**
-- Purpose: Expose HTTP endpoints, enforce auth, parse DTOs, delegate to services.
-- Contains: NestJS controllers, route decorators, guard wiring, current-user decorator.
-- Location examples: `backend/src/workspaces/workspaces.controller.ts`, `backend/src/patients/patients.controller.ts`, `backend/src/common/auth/supabase-auth.guard.ts`.
-- Depends on: NestJS decorators/guards, DTO classes, service layer.
-- Used by: HTTP clients (mobile app/future web/admin clients).
+**Camada de Transporte da API (Controllers + Guards do Backend):**
+- Objetivo: Expor endpoints HTTP, aplicar auth, fazer parse de DTOs e delegar para services.
+- Contém: Controllers NestJS, decorators de rota, ligação de guards, decorator de usuário atual.
+- Exemplos de localização: `backend/src/workspaces/workspaces.controller.ts`, `backend/src/patients/patients.controller.ts`, `backend/src/common/auth/supabase-auth.guard.ts`.
+- Depende de: Decorators/guards do NestJS, classes DTO, camada de service.
+- Usada por: Clientes HTTP (app mobile/clientes web/admin futuros).
 
-**Application/Domain Service Layer:**
-- Purpose: Implement use cases and orchestrate persistence and external providers.
-- Contains: Auth/workspace/patient/case/storage services.
-- Location examples: `backend/src/auth/auth.service.ts`, `backend/src/workspaces/workspaces.service.ts`, `backend/src/storage/storage.service.ts`.
-- Depends on: `PrismaService`, `ConfigService`, Supabase SDK client creation.
-- Used by: Controllers.
+**Camada de Service de Aplicação/Domínio:**
+- Objetivo: Implementar casos de uso e orquestrar persistência e provedores externos.
+- Contém: Services de auth/workspace/patient/case/storage.
+- Exemplos de localização: `backend/src/auth/auth.service.ts`, `backend/src/workspaces/workspaces.service.ts`, `backend/src/storage/storage.service.ts`.
+- Depende de: `PrismaService`, `ConfigService`, criação de cliente SDK Supabase.
+- Usada por: Controllers.
 
-**Persistence + External Infrastructure Layer:**
-- Purpose: Persist domain data and broker external platform operations.
-- Contains: Prisma client wrapper and schema; Supabase Auth/Storage integration points.
-- Location examples: `backend/src/prisma/prisma.service.ts`, `backend/prisma/schema.prisma`, `backend/prisma/init_schema.sql`.
-- Depends on: Postgres (Supabase), environment configuration.
-- Used by: Service layer.
+**Camada de Persistência + Infraestrutura Externa:**
+- Objetivo: Persistir dados de domínio e intermediar operações de plataforma externa.
+- Contém: Wrapper do cliente Prisma e schema; pontos de integração Supabase Auth/Storage.
+- Exemplos de localização: `backend/src/prisma/prisma.service.ts`, `backend/prisma/schema.prisma`, `backend/prisma/init_schema.sql`.
+- Depende de: Postgres (Supabase), configuração de ambiente.
+- Usada por: Camada de service.
 
-**Configuration/Boundary Validation Layer:**
-- Purpose: Validate runtime config and request payloads at application boundaries.
-- Contains: zod env schema, global validation pipe, class-validator DTOs.
-- Location examples: `backend/src/config/env.validation.ts`, `backend/src/main.ts`, `backend/src/auth/dto/register.dto.ts`.
-- Depends on: `zod`, `class-validator`, Nest pipes.
-- Used by: Bootstrap and all inbound API requests.
+**Camada de Configuração/Validação de Limites:**
+- Objetivo: Validar config de runtime e payloads de request nos limites da aplicação.
+- Contém: schema de env com zod, validation pipe global, DTOs com class-validator.
+- Exemplos de localização: `backend/src/config/env.validation.ts`, `backend/src/main.ts`, `backend/src/auth/dto/register.dto.ts`.
+- Depende de: `zod`, `class-validator`, pipes do Nest.
+- Usada por: Bootstrap e todas as requests de entrada da API.
 
-## Data Flow
+## Fluxo de Dados
 
-**Auth Registration/Login Flow:**
+**Fluxo de Registro/Login de Auth:**
 
-1. Client calls `POST /api/v1/auth/register` or `POST /api/v1/auth/login` (`backend/src/auth/auth.controller.ts`).
-2. DTO validation is applied by global `ValidationPipe` in `backend/src/main.ts`.
-3. `AuthService` calls Supabase Auth (`createClient(...).auth.signUp/signInWithPassword`) in `backend/src/auth/auth.service.ts`.
-4. Service upserts internal user projection to Prisma `User` table (`backend/prisma/schema.prisma`).
-5. API returns access/refresh token payload to client.
+1. Cliente chama `POST /api/v1/auth/register` ou `POST /api/v1/auth/login` (`backend/src/auth/auth.controller.ts`).
+2. A validação de DTO é aplicada pelo `ValidationPipe` global em `backend/src/main.ts`.
+3. `AuthService` chama Supabase Auth (`createClient(...).auth.signUp/signInWithPassword`) em `backend/src/auth/auth.service.ts`.
+4. O service faz upsert da projeção de usuário interno na tabela Prisma `User` (`backend/prisma/schema.prisma`).
+5. A API retorna payload de token de acesso/refresh para o cliente.
 
-**Protected CRUD Flow (Workspaces/Patients/Cases):**
+**Fluxo CRUD Protegido (Workspaces/Patients/Cases):**
 
-1. Client sends Bearer token to guarded endpoint like `GET /api/v1/workspaces`.
-2. `SupabaseAuthGuard` verifies JWT via remote JWKS (`backend/src/common/auth/supabase-auth.guard.ts`).
-3. Controller injects user identity via `@CurrentUser()` when needed.
-4. Service executes Prisma query/mutation (`workspaceMember.findMany`, `patient.create`, `case.findMany`).
-5. Result is returned as JSON through Nest response pipeline.
+1. Cliente envia Bearer token para endpoint protegido como `GET /api/v1/workspaces`.
+2. `SupabaseAuthGuard` verifica JWT via JWKS remoto (`backend/src/common/auth/supabase-auth.guard.ts`).
+3. O controller injeta identidade do usuário via `@CurrentUser()` quando necessário.
+4. O service executa query/mutation Prisma (`workspaceMember.findMany`, `patient.create`, `case.findMany`).
+5. O resultado é retornado como JSON pelo pipeline de resposta do Nest.
 
-**Storage Signed URL Flow:**
+**Fluxo de URL Assinada de Storage:**
 
-1. Client calls `POST /api/v1/storage/signed-upload-url` or `GET /api/v1/storage/signed-read-url`.
-2. Controller delegates to `StorageService` (`backend/src/storage/storage.controller.ts`).
-3. Service uses service-role Supabase client to call Storage signed URL APIs (`backend/src/storage/storage.service.ts`).
-4. API returns short-lived URL/token metadata to client.
+1. Cliente chama `POST /api/v1/storage/signed-upload-url` ou `GET /api/v1/storage/signed-read-url`.
+2. O controller delega para `StorageService` (`backend/src/storage/storage.controller.ts`).
+3. O service usa cliente Supabase com service-role para chamar APIs de URL assinada do Storage (`backend/src/storage/storage.service.ts`).
+4. A API retorna metadados de URL/token de curta duração para o cliente.
 
-**State Management:**
-- Frontend: local component state/hooks only (no global state container).
-- Backend: stateless request handling; persistent state in Postgres through Prisma.
-- Auth state: bearer token provided per request and validated server-side.
+**Gerenciamento de Estado:**
+- Frontend: apenas estado local de componente/hooks (sem container de estado global).
+- Backend: tratamento stateless de requests; estado persistente em Postgres via Prisma.
+- Estado de auth: bearer token fornecido por request e validado no servidor.
 
-## Key Abstractions
+## Abstrações Principais
 
-**Nest Module as Feature Boundary:**
-- Purpose: Group controller + service by domain slice.
-- Examples: `backend/src/workspaces/workspaces.module.ts`, `backend/src/patients/patients.module.ts`, `backend/src/storage/storage.module.ts`.
-- Pattern: Feature module encapsulation with dependency injection.
+**Nest Module como Limite de Feature:**
+- Objetivo: Agrupar controller + service por fatia de domínio.
+- Exemplos: `backend/src/workspaces/workspaces.module.ts`, `backend/src/patients/patients.module.ts`, `backend/src/storage/storage.module.ts`.
+- Padrão: Encapsulamento de feature module com dependency injection.
 
-**Controller/Service Split:**
-- Purpose: Keep transport concerns separate from business/persistence orchestration.
-- Examples: `backend/src/cases/cases.controller.ts` + `backend/src/cases/cases.service.ts`.
-- Pattern: Thin controller, service-oriented use-case handling.
+**Separação Controller/Service:**
+- Objetivo: Manter preocupações de transporte separadas da orquestração de negócio/persistência.
+- Exemplos: `backend/src/cases/cases.controller.ts` + `backend/src/cases/cases.service.ts`.
+- Padrão: Controller fino, tratamento de caso de uso orientado a service.
 
-**PrismaService Singleton via Global Module:**
-- Purpose: Shared DB access client across all backend services.
-- Examples: `backend/src/prisma/prisma.module.ts`, `backend/src/prisma/prisma.service.ts`.
-- Pattern: Injectable singleton (global provider).
+**Singleton de PrismaService via Global Module:**
+- Objetivo: Cliente compartilhado de acesso a DB em todos os services do backend.
+- Exemplos: `backend/src/prisma/prisma.module.ts`, `backend/src/prisma/prisma.service.ts`.
+- Padrão: Singleton injetável (provider global).
 
-**DTO Boundary Contracts:**
-- Purpose: Typed validation/normalization of incoming payloads.
-- Examples: `backend/src/workspaces/dto/create-workspace.dto.ts`, `backend/src/cases/dto/create-case.dto.ts`.
-- Pattern: Declarative validation with decorators.
+**Contratos de Limite com DTO:**
+- Objetivo: Validação/normalização tipada de payloads de entrada.
+- Exemplos: `backend/src/workspaces/dto/create-workspace.dto.ts`, `backend/src/cases/dto/create-case.dto.ts`.
+- Padrão: Validação declarativa com decorators.
 
-**Route-File Convention (Expo Router):**
-- Purpose: Map filesystem entries to navigable screens.
-- Examples: `app/(tabs)/index.tsx`, `app/modal.tsx`, `app/_layout.tsx`.
-- Pattern: File-system routing with layout grouping.
+**Convenção de Arquivo de Rota (Expo Router):**
+- Objetivo: Mapear entradas de filesystem para telas navegáveis.
+- Exemplos: `app/(tabs)/index.tsx`, `app/modal.tsx`, `app/_layout.tsx`.
+- Padrão: Roteamento por filesystem com agrupamento de layout.
 
-## Entry Points
+## Pontos de Entrada
 
-**Frontend App Entry:**
-- Location: `package.json` (`"main": "expo-router/entry"`).
-- Triggers: `npm start`, `npm run ios`, `npm run android`, `npm run web`.
-- Responsibilities: Boot Expo runtime and resolve route tree under `app/`.
+**Entrada do App Frontend:**
+- Localização: `package.json` (`"main": "expo-router/entry"`).
+- Disparadores: `npm start`, `npm run ios`, `npm run android`, `npm run web`.
+- Responsabilidades: Inicializar runtime Expo e resolver árvore de rotas em `app/`.
 
-**Backend HTTP Entry:**
-- Location: `backend/src/main.ts`.
-- Triggers: `npm run backend:start:dev` (root) / `npm run start:dev` (backend).
-- Responsibilities: Create Nest app, set `/api/v1` prefix, CORS, validation pipe, listen on `PORT`.
+**Entrada HTTP do Backend:**
+- Localização: `backend/src/main.ts`.
+- Disparadores: `npm run backend:start:dev` (raiz) / `npm run start:dev` (backend).
+- Responsabilidades: Criar app Nest, definir prefixo `/api/v1`, CORS, validation pipe, escutar em `PORT`.
 
-**Database Schema Entry:**
-- Location: `backend/prisma/schema.prisma`.
-- Triggers: `npm run backend:db:push`, `npm run backend:prisma:generate`.
-- Responsibilities: Define canonical data model and generated Prisma client surface.
+**Entrada de Schema do Banco de Dados:**
+- Localização: `backend/prisma/schema.prisma`.
+- Disparadores: `npm run backend:db:push`, `npm run backend:prisma:generate`.
+- Responsabilidades: Definir modelo de dados canônico e superfície do cliente Prisma gerado.
 
-## Error Handling
+## Tratamento de Erros
 
-**Strategy:** Boundary validation + framework exceptions in services/guards; no centralized custom exception filter yet.
+**Estratégia:** Validação de limites + exceções de framework em services/guards; ainda sem exception filter customizado centralizado.
 
-**Patterns:**
-- Guard rejects missing/invalid JWT with `UnauthorizedException` (`backend/src/common/auth/supabase-auth.guard.ts`).
-- Service-level integration failures mapped to `BadRequestException`/`UnauthorizedException` (`backend/src/storage/storage.service.ts`, `backend/src/auth/auth.service.ts`).
-- Input contract violations fail early via global `ValidationPipe` and DTO decorators.
+**Padrões:**
+- Guard rejeita JWT ausente/inválido com `UnauthorizedException` (`backend/src/common/auth/supabase-auth.guard.ts`).
+- Falhas de integração em nível de service mapeadas para `BadRequestException`/`UnauthorizedException` (`backend/src/storage/storage.service.ts`, `backend/src/auth/auth.service.ts`).
+- Violações de contrato de entrada falham cedo via `ValidationPipe` global e decorators de DTO.
 
-## Cross-Cutting Concerns
+## Preocupações Transversais
 
-**Validation:**
-- Environment validation at startup with zod (`backend/src/config/env.validation.ts`).
-- Request DTO validation across endpoints via global Nest validation pipe (`backend/src/main.ts`).
+**Validação:**
+- Validação de ambiente no startup com zod (`backend/src/config/env.validation.ts`).
+- Validação de DTO de request em todos os endpoints via validation pipe global do Nest (`backend/src/main.ts`).
 
-**Authentication:**
-- Route protection with `@UseGuards(SupabaseAuthGuard)` on workspace/patient/case/storage controllers.
-- Token issuer/JWKS anchored to `SUPABASE_URL`.
+**Autenticação:**
+- Proteção de rota com `@UseGuards(SupabaseAuthGuard)` nos controllers de workspace/patient/case/storage.
+- Emissor de token/JWKS ancorado em `SUPABASE_URL`.
 
-**Configuration:**
-- `ConfigModule.forRoot({ isGlobal: true, validate: validateEnv })` in `backend/src/app.module.ts`.
-- Client and server runtime settings split between root `app.json` and backend `.env`/zod schema.
+**Configuração:**
+- `ConfigModule.forRoot({ isGlobal: true, validate: validateEnv })` em `backend/src/app.module.ts`.
+- Configurações de runtime de cliente e servidor separadas entre `app.json` na raiz e schema `.env`/zod do backend.
 
-**Observability/Logging:**
-- Minimal default Nest logging; no structured logger or tracing module currently wired.
+**Observabilidade/Logging:**
+- Logging padrão mínimo do Nest; nenhum logger estruturado ou módulo de tracing ligado atualmente.
 
 ---
 
-*Architecture analysis: 2026-03-04*
-*Update when major patterns change*
+*Análise de arquitetura: 2026-03-04*
+*Atualizar quando padrões principais mudarem*

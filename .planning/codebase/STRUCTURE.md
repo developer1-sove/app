@@ -1,188 +1,188 @@
-# Codebase Structure
+# Estrutura do Codebase
 
-**Analysis Date:** 2026-03-04
+**Data da Análise:** 2026-03-04
 
-## Directory Layout
+## Layout de Diretórios
 
 ```text
 app1/
-├── app/                    # Expo Router screens and navigation layouts
-│   └── (tabs)/            # Tab group routes (`index.tsx`, `explore.tsx`, `_layout.tsx`)
-├── assets/                 # Static app assets (icons, splash, logos)
-│   └── images/            # PNG image resources used by Expo config and screens
-├── backend/                # NestJS API application
-│   ├── src/               # Runtime source modules/controllers/services
-│   ├── prisma/            # Prisma schema and SQL bootstrap artifacts
-│   ├── test/              # E2E test scaffold and Jest e2e config
-│   └── dist/              # Build output (compiled backend code)
-├── components/             # Reusable UI components and UI primitives
-│   └── ui/                # UI-specific subcomponents (collapsible, icon abstraction)
-├── constants/              # Shared constants/theme tokens
-├── docs/                   # Project documentation and runbooks
-├── hooks/                  # Reusable React hooks for theme/color behavior
-├── scripts/                # Repo helper scripts (reset utility)
-├── .planning/              # Planning artifacts
-│   └── codebase/          # Codebase map docs (`ARCHITECTURE.md`, `STRUCTURE.md`, etc.)
-├── app.json                # Expo app configuration
-├── package.json            # Root app scripts and frontend dependencies
-├── tsconfig.json           # Root TypeScript config (frontend)
-└── eslint.config.js        # Root ESLint config (Expo preset)
+├── app/                    # Telas do Expo Router e layouts de navegação
+│   └── (tabs)/            # Rotas do grupo de abas (`index.tsx`, `explore.tsx`, `_layout.tsx`)
+├── assets/                 # Assets estáticos do app (icons, splash, logos)
+│   └── images/            # Recursos de imagem PNG usados por configuração do Expo e telas
+├── backend/                # Aplicação de API NestJS
+│   ├── src/               # Módulos/controllers/services do código-fonte de runtime
+│   ├── prisma/            # Schema Prisma e artefatos SQL de bootstrap
+│   ├── test/              # Scaffold de teste E2E e config Jest e2e
+│   └── dist/              # Saída de build (código backend compilado)
+├── components/             # Componentes de UI reutilizáveis e primitivas de UI
+│   └── ui/                # Subcomponentes específicos de UI (collapsible, abstração de ícone)
+├── constants/              # Constantes compartilhadas/tokens de tema
+├── docs/                   # Documentação do projeto e runbooks
+├── hooks/                  # Hooks React reutilizáveis para comportamento de tema/cor
+├── scripts/                # Scripts auxiliares do repositório (utilitário de reset)
+├── .planning/              # Artefatos de planejamento
+│   └── codebase/          # Docs de mapeamento do codebase (`ARCHITECTURE.md`, `STRUCTURE.md`, etc.)
+├── app.json                # Configuração do app Expo
+├── package.json            # Scripts da app raiz e dependências frontend
+├── tsconfig.json           # Config TypeScript da raiz (frontend)
+└── eslint.config.js        # Config ESLint da raiz (preset Expo)
 ```
 
-## Directory Purposes
+## Propósitos dos Diretórios
 
 **`app/`:**
-- Purpose: Route-level UI and navigation for Expo Router.
-- Contains: Screen files (`*.tsx`) and `_layout.tsx` layout wrappers.
-- Key files: `app/_layout.tsx`, `app/modal.tsx`, `app/(tabs)/_layout.tsx`.
-- Subdirectories: `app/(tabs)/` for grouped tab navigation screens.
+- Objetivo: UI e navegação em nível de rota para Expo Router.
+- Contém: Arquivos de tela (`*.tsx`) e wrappers de layout `_layout.tsx`.
+- Arquivos principais: `app/_layout.tsx`, `app/modal.tsx`, `app/(tabs)/_layout.tsx`.
+- Subdiretórios: `app/(tabs)/` para telas agrupadas de navegação por abas.
 
 **`components/`:**
-- Purpose: Reusable presentation components used by routes.
-- Contains: Themed wrappers, behavior components, platform abstraction components.
-- Key files: `components/themed-text.tsx`, `components/parallax-scroll-view.tsx`, `components/haptic-tab.tsx`.
-- Subdirectories: `components/ui/` for reusable UI widgets and icon abstraction.
+- Objetivo: Componentes de apresentação reutilizáveis usados por rotas.
+- Contém: Wrappers com tema, componentes de comportamento, componentes de abstração de plataforma.
+- Arquivos principais: `components/themed-text.tsx`, `components/parallax-scroll-view.tsx`, `components/haptic-tab.tsx`.
+- Subdiretórios: `components/ui/` para widgets de UI reutilizáveis e abstração de ícone.
 
 **`hooks/`:**
-- Purpose: Shared hook logic for color scheme and theme value resolution.
-- Contains: Platform-specific and generic hooks.
-- Key files: `hooks/use-color-scheme.ts`, `hooks/use-color-scheme.web.ts`, `hooks/use-theme-color.ts`.
-- Subdirectories: None (flat).
+- Objetivo: Lógica de hooks compartilhados para schema de cor e resolução de valores de tema.
+- Contém: Hooks específicos de plataforma e genéricos.
+- Arquivos principais: `hooks/use-color-scheme.ts`, `hooks/use-color-scheme.web.ts`, `hooks/use-theme-color.ts`.
+- Subdiretórios: Nenhum (flat).
 
 **`constants/`:**
-- Purpose: Shared UI constants/tokens.
-- Contains: Theme colors/font mappings.
-- Key files: `constants/theme.ts`.
-- Subdirectories: None.
+- Objetivo: Constantes/tokens de UI compartilhados.
+- Contém: Cores de tema/mapeamentos de fonte.
+- Arquivos principais: `constants/theme.ts`.
+- Subdiretórios: Nenhum.
 
 **`backend/src/`:**
-- Purpose: API runtime code organized by feature modules.
-- Contains: `*.module.ts`, `*.controller.ts`, `*.service.ts`, DTO classes, common auth utilities.
-- Key files: `backend/src/main.ts`, `backend/src/app.module.ts`, `backend/src/common/auth/supabase-auth.guard.ts`.
-- Subdirectories: Domain modules (`auth/`, `workspaces/`, `patients/`, `cases/`, `storage/`), infrastructure (`prisma/`, `config/`, `common/`).
+- Objetivo: Código de runtime da API organizado por feature modules.
+- Contém: `*.module.ts`, `*.controller.ts`, `*.service.ts`, classes DTO, utilitários comuns de auth.
+- Arquivos principais: `backend/src/main.ts`, `backend/src/app.module.ts`, `backend/src/common/auth/supabase-auth.guard.ts`.
+- Subdiretórios: Módulos de domínio (`auth/`, `workspaces/`, `patients/`, `cases/`, `storage/`), infraestrutura (`prisma/`, `config/`, `common/`).
 
 **`backend/prisma/`:**
-- Purpose: Data model source of truth and SQL bootstrap snapshot.
-- Contains: Prisma schema + SQL init script.
-- Key files: `backend/prisma/schema.prisma`, `backend/prisma/init_schema.sql`.
-- Subdirectories: None.
+- Objetivo: Fonte da verdade do modelo de dados e snapshot SQL de bootstrap.
+- Contém: Schema Prisma + script SQL init.
+- Arquivos principais: `backend/prisma/schema.prisma`, `backend/prisma/init_schema.sql`.
+- Subdiretórios: Nenhum.
 
 **`backend/test/`:**
-- Purpose: Backend e2e test files and Jest e2e config.
-- Contains: `*.e2e-spec.ts`, `jest-e2e.json`.
-- Key files: `backend/test/app.e2e-spec.ts`, `backend/test/jest-e2e.json`.
-- Subdirectories: None.
+- Objetivo: Arquivos de teste e2e do backend e config Jest e2e.
+- Contém: `*.e2e-spec.ts`, `jest-e2e.json`.
+- Arquivos principais: `backend/test/app.e2e-spec.ts`, `backend/test/jest-e2e.json`.
+- Subdiretórios: Nenhum.
 
 **`docs/`:**
-- Purpose: Human documentation for setup, architecture snapshot, runbook, and status.
-- Contains: Markdown docs plus one `.docx` planning artifact.
-- Key files: `docs/SETUP_SUPABASE.md`, `docs/PROJECT_RUNBOOK.md`, `docs/IMPLEMENTATION_STATUS.md`.
-- Subdirectories: None.
+- Objetivo: Documentação humana para setup, snapshot de arquitetura, runbook e status.
+- Contém: Docs Markdown mais um artefato de planejamento `.docx`.
+- Arquivos principais: `docs/SETUP_SUPABASE.md`, `docs/PROJECT_RUNBOOK.md`, `docs/IMPLEMENTATION_STATUS.md`.
+- Subdiretórios: Nenhum.
 
 **`scripts/`:**
-- Purpose: Repository-level operational scripts.
-- Contains: Node script for resetting Expo starter layout.
-- Key files: `scripts/reset-project.js`.
-- Subdirectories: None.
+- Objetivo: Scripts operacionais em nível de repositório.
+- Contém: Script Node para resetar layout inicial do Expo.
+- Arquivos principais: `scripts/reset-project.js`.
+- Subdiretórios: Nenhum.
 
-## Key File Locations
+## Localizações de Arquivos-Chave
 
-**Entry Points:**
-- `package.json` - Frontend runtime entry declaration (`expo-router/entry`) and root orchestration scripts.
-- `app/_layout.tsx` - Root Expo Router stack definition.
-- `backend/src/main.ts` - NestJS bootstrap and API server entry.
-- `backend/src/app.module.ts` - Root backend module graph composition.
+**Pontos de Entrada:**
+- `package.json` - Declaração de entrada de runtime frontend (`expo-router/entry`) e scripts de orquestração da raiz.
+- `app/_layout.tsx` - Definição da stack raiz do Expo Router.
+- `backend/src/main.ts` - Bootstrap do NestJS e entrada do servidor API.
+- `backend/src/app.module.ts` - Composição do grafo de módulos raiz do backend.
 
-**Configuration:**
-- `app.json` - Expo app metadata, plugins, native/web behavior.
-- `tsconfig.json` - Root TS settings + `@/*` alias for frontend.
-- `eslint.config.js` - Frontend lint config (Expo flat preset).
-- `backend/tsconfig.json` - Backend TypeScript compiler options.
-- `backend/eslint.config.mjs` - Backend lint and Prettier integration.
-- `backend/nest-cli.json` - Nest build/sourceRoot behavior.
-- `backend/src/config/env.validation.ts` - Runtime environment schema validation.
+**Configuração:**
+- `app.json` - Metadados do app Expo, plugins, comportamento nativo/web.
+- `tsconfig.json` - Configurações TS da raiz + alias `@/*` para frontend.
+- `eslint.config.js` - Config de lint frontend (preset flat Expo).
+- `backend/tsconfig.json` - Opções do compilador TypeScript do backend.
+- `backend/eslint.config.mjs` - Lint do backend e integração Prettier.
+- `backend/nest-cli.json` - Comportamento de build/sourceRoot do Nest.
+- `backend/src/config/env.validation.ts` - Validação de schema de ambiente em runtime.
 
-**Core Logic:**
-- `backend/src/*/*.controller.ts` - HTTP route boundary.
-- `backend/src/*/*.service.ts` - Use case orchestration and external/database calls.
-- `backend/src/prisma/prisma.service.ts` - Shared DB client abstraction.
-- `backend/prisma/schema.prisma` - Domain entity definitions and relations.
-- `components/` + `app/` - Frontend rendering behavior and route implementation.
+**Lógica Central:**
+- `backend/src/*/*.controller.ts` - Limite de rota HTTP.
+- `backend/src/*/*.service.ts` - Orquestração de caso de uso e chamadas externas/database.
+- `backend/src/prisma/prisma.service.ts` - Abstração compartilhada de cliente DB.
+- `backend/prisma/schema.prisma` - Definições de entidades de domínio e relações.
+- `components/` + `app/` - Comportamento de renderização frontend e implementação de rotas.
 
-**Testing:**
-- `backend/test/app.e2e-spec.ts` - Existing E2E scaffold.
-- `backend/test/jest-e2e.json` - E2E test runner config.
+**Testes:**
+- `backend/test/app.e2e-spec.ts` - Scaffold E2E existente.
+- `backend/test/jest-e2e.json` - Config de runner de teste E2E.
 
-**Documentation:**
-- `README.md` - Monorepo overview and quickstart.
-- `docs/ARCHITECTURE.md` - Prior architecture summary.
-- `docs/SETUP_SUPABASE.md` - Backend/Supabase environment setup.
-- `.planning/codebase/` - Generated codebase mapping docs for planning workflows.
+**Documentação:**
+- `README.md` - Visão geral do monorepo e quickstart.
+- `docs/ARCHITECTURE.md` - Resumo de arquitetura anterior.
+- `docs/SETUP_SUPABASE.md` - Setup de ambiente backend/Supabase.
+- `.planning/codebase/` - Docs gerados de mapeamento do codebase para workflows de planejamento.
 
-## Naming Conventions
+## Convenções de Nomenclatura
 
-**Files:**
-- Frontend route files: `index.tsx`, `_layout.tsx`, `modal.tsx` under route directories (`app/`).
-- Frontend component files: kebab-case (e.g., `themed-text.tsx`, `parallax-scroll-view.tsx`).
-- Backend feature files: `<feature>.<role>.ts` (e.g., `workspaces.controller.ts`, `workspaces.service.ts`, `workspaces.module.ts`).
-- Backend DTO files: `dto/<action>-<entity>.dto.ts` (e.g., `create-patient.dto.ts`).
-- Test files: `*.e2e-spec.ts` in `backend/test/`.
+**Arquivos:**
+- Arquivos de rota frontend: `index.tsx`, `_layout.tsx`, `modal.tsx` sob diretórios de rota (`app/`).
+- Arquivos de componente frontend: kebab-case (ex.: `themed-text.tsx`, `parallax-scroll-view.tsx`).
+- Arquivos de feature backend: `<feature>.<role>.ts` (ex.: `workspaces.controller.ts`, `workspaces.service.ts`, `workspaces.module.ts`).
+- Arquivos DTO backend: `dto/<action>-<entity>.dto.ts` (ex.: `create-patient.dto.ts`).
+- Arquivos de teste: `*.e2e-spec.ts` em `backend/test/`.
 
-**Directories:**
-- Backend feature directories are pluralized domain names (`workspaces/`, `patients/`, `cases/`).
-- Shared backend concerns grouped under `common/`, `config/`, `prisma/`.
-- Frontend routes use Expo Router groups with parentheses (`app/(tabs)/`).
+**Diretórios:**
+- Diretórios de feature backend usam nomes de domínio no plural (`workspaces/`, `patients/`, `cases/`).
+- Preocupações compartilhadas de backend agrupadas em `common/`, `config/`, `prisma/`.
+- Rotas frontend usam grupos Expo Router com parênteses (`app/(tabs)/`).
 
-**Special Patterns:**
-- `_layout.tsx` defines navigation layout scope for route subtree.
-- `.ios.tsx` suffix denotes platform-specific implementation (`components/ui/icon-symbol.ios.tsx`).
-- `@/*` import alias is used throughout frontend (`tsconfig.json`).
+**Padrões Especiais:**
+- `_layout.tsx` define escopo de layout de navegação para subárvore de rota.
+- Sufixo `.ios.tsx` denota implementação específica de plataforma (`components/ui/icon-symbol.ios.tsx`).
+- Alias de import `@/*` é usado em todo frontend (`tsconfig.json`).
 
-## Where to Add New Code
+## Onde Adicionar Novo Código
 
-**New Frontend Screen/Feature:**
-- Primary code: `app/` (or `app/(tabs)/` if tab-scoped route).
-- Shared UI component: `components/` or `components/ui/`.
-- Hooks/constants: `hooks/` and `constants/` when reused.
+**Nova Tela/Feature Frontend:**
+- Código principal: `app/` (ou `app/(tabs)/` se rota no escopo de abas).
+- Componente de UI compartilhado: `components/` ou `components/ui/`.
+- Hooks/constants: `hooks/` e `constants/` quando reutilizados.
 
-**New Backend Domain Module:**
-- Implementation: `backend/src/<feature>/` with controller/service/module trio.
-- DTO contracts: `backend/src/<feature>/dto/`.
-- Persistence changes: `backend/prisma/schema.prisma` (+ migration workflow).
-- Auth/shared helpers if reusable: `backend/src/common/`.
+**Novo Módulo de Domínio Backend:**
+- Implementação: `backend/src/<feature>/` com trio controller/service/module.
+- Contratos DTO: `backend/src/<feature>/dto/`.
+- Mudanças de persistência: `backend/prisma/schema.prisma` (+ workflow de migração).
+- Helpers compartilhados/auth se reutilizáveis: `backend/src/common/`.
 
-**New Route/Endpoint:**
-- Definition: `backend/src/<feature>/<feature>.controller.ts`.
-- Handler logic: `backend/src/<feature>/<feature>.service.ts`.
-- Request contract: `backend/src/<feature>/dto/*.dto.ts`.
+**Nova Rota/Endpoint:**
+- Definição: `backend/src/<feature>/<feature>.controller.ts`.
+- Lógica do handler: `backend/src/<feature>/<feature>.service.ts`.
+- Contrato de request: `backend/src/<feature>/dto/*.dto.ts`.
 
-**New Tests:**
-- Backend E2E: `backend/test/`.
-- Backend unit tests (conventional placement, currently sparse): alongside source as `*.spec.ts` under `backend/src/`.
+**Novos Testes:**
+- E2E backend: `backend/test/`.
+- Testes unitários backend (posicionamento convencional, atualmente escasso): ao lado do código-fonte como `*.spec.ts` em `backend/src/`.
 
-**Utilities:**
-- Frontend utilities: co-locate in `hooks/` or add focused utility file under `components/` if UI-tied.
-- Backend cross-feature utilities: `backend/src/common/`.
-- Operational scripts: `scripts/` (root) for repo automation.
+**Utilitários:**
+- Utilitários frontend: co-localizar em `hooks/` ou adicionar arquivo utilitário focado em `components/` se ligado à UI.
+- Utilitários backend cross-feature: `backend/src/common/`.
+- Scripts operacionais: `scripts/` (raiz) para automação do repositório.
 
-## Special Directories
+## Diretórios Especiais
 
 **`backend/dist/`:**
-- Purpose: Compiled backend output.
-- Source: Generated by Nest build (`npm run backend:build`).
-- Committed: Currently present in working tree; treat as generated artifact.
+- Objetivo: Saída compilada do backend.
+- Fonte: Gerado por build do Nest (`npm run backend:build`).
+- Commitado: Atualmente presente na working tree; tratar como artefato gerado.
 
-**`backend/node_modules/` and root `node_modules/`:**
-- Purpose: Installed dependencies.
-- Source: Generated by npm install.
-- Committed: No.
+**`backend/node_modules/` e `node_modules/` na raiz:**
+- Objetivo: Dependências instaladas.
+- Fonte: Gerado por npm install.
+- Commitado: Não.
 
 **`.planning/codebase/`:**
-- Purpose: Persistent codebase map documents consumed by planning workflows.
-- Source: Generated/updated by mapping workflows and agents.
-- Committed: Intended to be committed in GSD workflow.
+- Objetivo: Documentos persistentes de mapeamento do codebase consumidos por workflows de planejamento.
+- Fonte: Gerado/atualizado por workflows e agentes de mapeamento.
+- Commitado: Destinado a ser commitado no workflow GSD.
 
 ---
 
-*Structure analysis: 2026-03-04*
-*Update when directory structure changes*
+*Análise de estrutura: 2026-03-04*
+*Atualizar quando estrutura de diretórios mudar*
